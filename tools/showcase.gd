@@ -17,6 +17,10 @@ func _initialize() -> void:
 	await _shoot(_units(), Vector3(0, 1.0, 0), 0.0, out + "/units.png")
 	await _shoot(_buildings("collectivist"), Vector3(0, 5, 0), 0.0, out + "/collectivist_buildings.png")
 	await _shoot(_buildings("libertarian"), Vector3(0, 3, 0), 0.0, out + "/libertarian_buildings.png")
+	for faction in ["collectivist", "libertarian"]:
+		for file in DirAccess.get_files_at("res://data/buildings"):
+			if file.begins_with(faction) and file.ends_with(".tres"):
+				await _shoot(_buildings(faction, file), Vector3(0, 2.2, 0), 0.0, out + "/" + file.get_basename() + ".png")
 	quit()
 
 
@@ -41,13 +45,13 @@ func _units() -> Node3D:
 	return row
 
 
-func _buildings(faction: String) -> Node3D:
+func _buildings(faction: String, only: String = "") -> Node3D:
 	var row := Node3D.new()
 	var x := 0.0
 	var files := DirAccess.get_files_at("res://data/buildings")
 	files.sort()
 	for file in files:
-		if not file.begins_with(faction) or not file.ends_with(".tres"):
+		if not file.begins_with(faction) or not file.ends_with(".tres") or (only != "" and file != only):
 			continue
 		var def := load("res://data/buildings/" + file) as BuildingDef
 		var width := 9.0
@@ -108,7 +112,7 @@ func _extent(subject: Node3D) -> float:
 	for child in subject.get_children():
 		left = minf(left, child.position.x)
 		right = maxf(right, child.position.x)
-	return (right - left) + (20.0 if subject.get_child(0) is not UnitModel else 2.0)
+	return (right - left) + (_pad(subject))
 
 
 func _center(subject: Node3D) -> float:
@@ -118,3 +122,9 @@ func _center(subject: Node3D) -> float:
 		left = minf(left, child.position.x)
 		right = maxf(right, child.position.x)
 	return subject.position.x + (left + right) * 0.5
+
+
+func _pad(subject: Node3D) -> float:
+	if subject.get_child(0) is UnitModel:
+		return 2.0
+	return 20.0 if subject.get_child_count() > 1 else 17.0
