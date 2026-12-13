@@ -108,7 +108,7 @@ func _extent(subject: Node3D) -> float:
 	for child in subject.get_children():
 		left = minf(left, child.position.x)
 		right = maxf(right, child.position.x)
-	return (right - left) + (4.0 if subject.get_child(0) is not UnitModel else 1.0)
+	return (right - left) + (20.0 if subject.get_child(0) is not UnitModel else 2.0)
 
 
 func _center(subject: Node3D) -> float:
