@@ -172,6 +172,25 @@ static func _trading_post(root: Node3D, def: BuildingDef) -> void:
 		_add_box(root, Vector3.ONE * crate[1], crate[0], timber)
 		_add_price_tag(root, crate[0] + Vector3(0, crate[1] * 0.5 + 0.02, crate[1] * 0.5))
 	_add_scales(root, Vector3(1.0, 0.0, 3.1))
+	var shutter := Color(0.2, 0.32, 0.24)
+	_add_window(root, Vector3(1.2, 2.85, 2.04), Vector2(0.7, 0.8), 0.0, shutter)
+	for z in [-0.9, 0.9]:
+		_add_window(root, Vector3(2.12, 2.85, z), Vector2(0.6, 0.8), PI * 0.5, shutter)
+	_add_window(root, Vector3(-2.12, 2.85, -0.9), Vector2(0.6, 0.8), -PI * 0.5, shutter)
+	_add_window(root, Vector3(-1.9, 1.2, 2.24), Vector2(0.6, 0.6), 0.0, shutter)
+	# A warehouse lean-to on the left, a hoist and a cart on the right.
+	_add_lean_to(root, Vector3(-3.35, 0.0, -0.3), Vector3(1.5, 1.9, 2.8), 0.0)
+	_add_barrel(root, Vector3(-3.3, 0.0, 0.1))
+	_add_barrel(root, Vector3(-3.3, 0.0, -0.55))
+	_add_barrel(root, Vector3(-3.0, 0.0, -0.25), 0.8, 0.28)
+	_add_hoist(root, Vector3(2.5, 0.0, 1.0), PI * 0.5)
+	_add_cart(root, Vector3(3.2, 0.0, -1.2), -0.4)
+	_add_ladder(root, Vector3(-1.9, 0.0, -2.35), 3.2, PI)
+	_add_hanging_sign(root, "BOOKS & BREAD", Vector3(-2.3, 2.5, 1.5), -PI * 0.5 + PI * 0.5 * 0.0, GOLD)
+	_add_lantern(root, Vector3(-0.8, 2.0, 3.3))
+	_add_lantern(root, Vector3(0.8, 2.0, 3.3))
+	_add_bunting(root, Vector3(-1.75, 1.95, 3.45), Vector3(1.75, 1.95, 3.45), 0.35)
+	_add_coin_flag(root, Vector3(-1.6, 3.9, -1.2), 2.3)
 
 
 ## Market: an open stall under a striped canvas roof; goods hang from the
@@ -198,7 +217,16 @@ static func _market(root: Node3D, def: BuildingDef) -> void:
 		_add_box(root, Vector3.ONE * crate[1], crate[0], timber)
 		_add_price_tag(root, crate[0] + Vector3(0, crate[1] * 0.5 + 0.02, crate[1] * 0.5))
 	for x in [1.0, 1.55]:
-		_add_cylinder(root, 0.28, 0.75, Vector3(x, 0.375, -0.2), _plain(Color(0.3, 0.22, 0.15), 0.9))
+		_add_barrel(root, Vector3(x, 0.0, -0.2), 0.75, 0.28)
+	_add_cart(root, Vector3(2.1, 0.0, 0.6), -PI * 0.5 + 0.3)
+	_add_bunting(root, Vector3(-1.5, 2.15, 1.3), Vector3(1.5, 2.15, 1.3), 0.3)
+	_add_bunting(root, Vector3(-1.5, 2.15, -1.3), Vector3(1.5, 2.15, -1.3), 0.3)
+	for x in [-1.5, 1.5]:
+		_add_lantern(root, Vector3(x, 2.15, 1.3))
+	_add_coin_flag(root, Vector3(1.5, 2.2, -1.3), 1.6)
+	_add_hanging_sign(root, "CASH ONLY", Vector3(-1.5, 2.0, 1.0), PI * 0.5 * 0.0 - PI * 0.5, GOLD)
+	var tarp := _add_box(root, Vector3(3.4, 0.05, 1.2), Vector3(0, 1.45, -1.55), _craft(KIND_CANVAS, Color(0.55, 0.18, 0.12), Color(0.8, 0.75, 0.62)), Vector3(-0.45, 0, 0))
+	tarp.name = "BackTarp"
 
 
 ## Militia Hall: a timber longhouse. Volunteers only.
@@ -217,6 +245,19 @@ static func _militia_hall(root: Node3D, def: BuildingDef) -> void:
 		_add_box(root, Vector3(0.6, 0.28, 0.36), Vector3(x, 0.14, 2.0), sandbag, Vector3(0, 0.05 * (i % 3 - 1), 0))
 		if i % 2 == 0 and i < 6:
 			_add_box(root, Vector3(0.6, 0.28, 0.36), Vector3(x + 0.3, 0.42, 2.0), sandbag)
+	var shutter := Color(0.28, 0.22, 0.14)
+	for z in [-1.0, 0.4]:
+		_add_window(root, Vector3(2.18, 1.3, z), Vector2(0.5, 0.5), PI * 0.5, shutter)
+		_add_window(root, Vector3(-2.18, 1.3, z), Vector2(0.5, 0.5), -PI * 0.5, shutter)
+	_add_window(root, Vector3(-1.3, 1.3, 1.34), Vector2(0.5, 0.5), 0.0, shutter)
+	_add_window(root, Vector3(1.3, 1.3, 1.34), Vector2(0.5, 0.5), 0.0, shutter)
+	_add_rifle_rack(root, Vector3(-1.9, 0.0, 1.45), 0.0)
+	_add_watchtower(root, Vector3(-3.0, 0.0, -1.0), 3.0)
+	_add_lantern(root, Vector3(-0.85, 1.9, 1.5))
+	_add_lantern(root, Vector3(0.85, 1.9, 1.5))
+	for pos in [Vector3(-2.3, 0.0, 1.9), Vector3(2.3, 0.0, 1.4)]:
+		_add_barrel(root, pos)
+	_add_box(root, Vector3(0.5, 0.4, 0.4), Vector3(2.35, 0.2, 2.0), _plain(Color(0.25, 0.3, 0.2), 0.9))
 
 
 ## Apprentice Workshop: learning by doing. A shed with a chalkboard, a shelf of
@@ -237,6 +278,206 @@ static func _workshop(root: Node3D, def: BuildingDef) -> void:
 	for i in 3:
 		var log_node := _add_cylinder(root, 0.17, 1.3, Vector3(1.5, 0.17 + (i / 2) * 0.3, 1.9 - (i % 2) * 0.34 + (i / 2) * 0.17), timber)
 		log_node.rotation = Vector3(0, 0, PI * 0.5)
+	var shutter := Color(0.3, 0.24, 0.16)
+	_add_window(root, Vector3(-1.82, 1.1, -0.4), Vector2(0.6, 0.6), -PI * 0.5, shutter)
+	_add_window(root, Vector3(-1.82, 1.1, 0.9), Vector2(0.6, 0.6), -PI * 0.5, shutter)
+	_add_window(root, Vector3(1.82, 1.1, -0.5), Vector2(0.6, 0.6), PI * 0.5, shutter)
+	_add_lean_to(root, Vector3(-2.75, 0.0, -0.6), Vector3(1.4, 1.7, 2.2), PI)
+	_add_box(root, Vector3(0.9, 0.5, 0.5), Vector3(-2.7, 0.25, -0.6), _plain(Color(0.35, 0.25, 0.16), 0.9))
+	_add_box(root, Vector3(0.55, 0.3, 0.3), Vector3(-2.7, 0.65, -0.6), _plain(Color(0.12, 0.12, 0.13), 0.5, 0.6))
+	_add_hoist(root, Vector3(2.4, 0.0, 1.6), PI * 0.5)
+	_add_gear(root, Vector3(-1.2, 1.5, 1.74), 0.28, 0.0)
+	_add_gear(root, Vector3(-0.75, 1.3, 1.74), 0.18, 0.0)
+	_add_hanging_sign(root, "WORKSHOP", Vector3(1.85, 2.0, 1.2), PI * 0.5, GOLD)
+	_add_lantern(root, Vector3(-0.2, 1.95, 1.9))
+	_add_barrel(root, Vector3(1.6, 0.0, 2.4))
+	for i in 4:
+		_add_box(root, Vector3(1.0, 0.07, 0.25), Vector3(1.2, 0.04 + i * 0.075, -2.1), timber)
+	_add_bunting(root, Vector3(-1.8, 2.2, 1.9), Vector3(1.8, 2.2, 1.9), 0.3)
+
+
+# --- Libertarian props ------------------------------------------------------
+
+static func _glow(color: Color, energy: float = 2.0) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.emission_enabled = true
+	material.emission = color
+	material.emission_energy_multiplier = energy
+	return material
+
+
+## A hanging oil lantern: warm glass in a dark cage on a hook.
+static func _add_lantern(parent: Node3D, top: Vector3) -> void:
+	var iron := _plain(Color(0.1, 0.1, 0.1), 0.5, 0.5)
+	_add_cylinder(parent, 0.012, 0.18, top + Vector3(0, -0.09, 0), iron)
+	_add_box(parent, Vector3(0.2, 0.04, 0.2), top + Vector3(0, -0.2, 0), iron)
+	_add_box(parent, Vector3(0.14, 0.2, 0.14), top + Vector3(0, -0.32, 0), _glow(Color(1.0, 0.55, 0.15), 1.6))
+	_add_box(parent, Vector3(0.2, 0.04, 0.2), top + Vector3(0, -0.45, 0), iron)
+
+
+## A window with its shutters swung open. facing is the wall's outward direction
+## as a yaw in radians (0 = +Z).
+static func _add_window(parent: Node3D, center: Vector3, size: Vector2, facing: float, shutter_color: Color) -> void:
+	var mount := Node3D.new()
+	mount.position = center
+	mount.rotation.y = facing
+	parent.add_child(mount)
+	_add_box(mount, Vector3(size.x + 0.14, size.y + 0.14, 0.06), Vector3.ZERO, _plain(Color(0.2, 0.15, 0.1), 0.9))
+	_add_box(mount, Vector3(size.x, size.y, 0.07), Vector3(0, 0, 0.01), _glow(Color(0.95, 0.65, 0.28), 0.6))
+	_add_box(mount, Vector3(0.04, size.y, 0.08), Vector3(0, 0, 0.02), _plain(Color(0.2, 0.15, 0.1), 0.9))
+	_add_box(mount, Vector3(size.x, 0.04, 0.08), Vector3(0, 0, 0.02), _plain(Color(0.2, 0.15, 0.1), 0.9))
+	for side in [-1.0, 1.0]:
+		_add_box(mount, Vector3(size.x * 0.5, size.y + 0.04, 0.04), Vector3(side * (size.x * 0.5 + size.x * 0.22), 0, 0.12), _plain(shutter_color, 0.9), Vector3(0, side * 0.7, 0))
+	_add_box(mount, Vector3(size.x + 0.3, 0.05, 0.2), Vector3(0, -size.y * 0.5 - 0.1, 0.1), _plain(Color(0.25, 0.18, 0.12), 0.9))
+
+
+## A barrel with iron hoops.
+static func _add_barrel(parent: Node3D, base: Vector3, height: float = 0.8, radius: float = 0.3) -> void:
+	_add_cylinder(parent, radius, height, base + Vector3(0, height * 0.5, 0), _plain(Color(0.33, 0.22, 0.13), 0.9))
+	for y in [0.2, 0.8]:
+		_add_cylinder(parent, radius * 1.04, 0.04, base + Vector3(0, height * y, 0), _plain(Color(0.12, 0.12, 0.12), 0.5, 0.6))
+
+
+## A line of triangular pennants strung between two points: every stall puts up its own colours.
+static func _add_bunting(parent: Node3D, from: Vector3, to: Vector3, sag: float = 0.25) -> void:
+	var colors := [Color(0.75, 0.55, 0.12), Color(0.55, 0.12, 0.1), Color(0.8, 0.75, 0.6), Color(0.2, 0.35, 0.25)]
+	var count := 9
+	for i in count:
+		var t := float(i) / (count - 1)
+		var point := from.lerp(to, t)
+		point.y -= sin(t * PI) * sag
+		_add_box(parent, Vector3(0.16, 0.2, 0.015), point + Vector3(0, -0.1, 0), _plain(colors[i % colors.size()], 0.9), Vector3(0, atan2(to.x - from.x, to.z - from.z) + PI * 0.5, PI * 0.25))
+	_add_box(parent, Vector3(maxf(from.distance_to(to), 0.1), 0.012, 0.012), (from + to) * 0.5 + Vector3(0, -sag * 0.55, 0), _plain(Color(0.15, 0.12, 0.1), 0.9), Vector3(0, atan2(from.z - to.z, to.x - from.x), 0))
+
+
+## A handcart with two spoked wheels, loaded with crates.
+static func _add_cart(parent: Node3D, base: Vector3, yaw: float) -> void:
+	var mount := Node3D.new()
+	mount.position = base
+	mount.rotation.y = yaw
+	parent.add_child(mount)
+	var wood := _plain(Color(0.38, 0.28, 0.18), 0.9)
+	_add_box(mount, Vector3(1.3, 0.1, 0.8), Vector3(0, 0.5, 0), wood)
+	for side in [-1.0, 1.0]:
+		_add_box(mount, Vector3(1.3, 0.3, 0.06), Vector3(0, 0.68, side * 0.37), wood)
+		var wheel := _add_cylinder(mount, 0.36, 0.07, Vector3(0, 0.36, side * 0.46), _plain(Color(0.2, 0.15, 0.1), 0.9))
+		wheel.rotation.x = PI * 0.5
+		_add_cylinder(mount, 0.07, 0.1, Vector3(0, 0.36, side * 0.48), _plain(Color(0.1, 0.1, 0.1), 0.5, 0.6)).rotation.x = PI * 0.5
+	_add_box(mount, Vector3(0.06, 0.06, 0.8), Vector3(-0.95, 0.52, 0), wood, Vector3(0, 0, 0.2))
+	_add_box(mount, Vector3(0.5, 0.4, 0.5), Vector3(-0.2, 0.75, 0.05), wood)
+	_add_box(mount, Vector3(0.4, 0.3, 0.4), Vector3(0.35, 0.7, -0.1), wood, Vector3(0, 0.3, 0))
+
+
+## A leaning ladder.
+static func _add_ladder(parent: Node3D, base: Vector3, height: float, yaw: float) -> void:
+	var mount := Node3D.new()
+	mount.position = base
+	mount.rotation.y = yaw
+	parent.add_child(mount)
+	var wood := _plain(Color(0.35, 0.25, 0.15), 0.9)
+	var lean := 0.18
+	for side in [-0.2, 0.2]:
+		_add_box(mount, Vector3(0.06, height, 0.06), Vector3(side, height * 0.5, -lean * height * 0.5), wood, Vector3(lean, 0, 0))
+	for i in int(height / 0.35):
+		var y := 0.3 + i * 0.35
+		_add_box(mount, Vector3(0.4, 0.04, 0.04), Vector3(0, y, -lean * y), wood)
+
+
+## A lookout on stilts: platform, railing, a small roof and a ladder.
+static func _add_watchtower(parent: Node3D, base: Vector3, height: float) -> void:
+	var mount := Node3D.new()
+	mount.position = base
+	parent.add_child(mount)
+	var timber := _craft(KIND_PLANKS, Color(0.34, 0.27, 0.19), Color(0.25, 0.2, 0.14))
+	var rust := _craft(KIND_METAL, Color(0.38, 0.2, 0.12), Color(0.26, 0.14, 0.09))
+	for sx in [-0.55, 0.55]:
+		for sz in [-0.55, 0.55]:
+			_add_box(mount, Vector3(0.14, height, 0.14), Vector3(sx, height * 0.5, sz), timber, Vector3(-sz * 0.06, 0, sx * 0.06))
+	_add_box(mount, Vector3(0.85, 0.05, 0.05), Vector3(0, height * 0.45, 0.55), timber, Vector3(0, 0, 0.7))
+	_add_box(mount, Vector3(0.85, 0.05, 0.05), Vector3(0, height * 0.45, -0.55), timber, Vector3(0, 0, -0.7))
+	_add_box(mount, Vector3(1.6, 0.12, 1.6), Vector3(0, height, 0), timber)
+	for side in [-1.0, 1.0]:
+		_add_box(mount, Vector3(1.6, 0.5, 0.06), Vector3(0, height + 0.37, side * 0.77), timber)
+		_add_box(mount, Vector3(0.06, 0.5, 1.6), Vector3(side * 0.77, height + 0.37, 0), timber)
+	for sx in [-0.7, 0.7]:
+		for sz in [-0.7, 0.7]:
+			_add_box(mount, Vector3(0.08, 1.0, 0.08), Vector3(sx, height + 0.85, sz), timber)
+	_add_box(mount, Vector3(2.0, 0.08, 2.0), Vector3(0, height + 1.4, 0), rust, Vector3(0.0, 0.0, 0.05))
+	_add_box(mount, Vector3(1.4, 0.08, 1.4), Vector3(0, height + 1.5, 0), rust)
+	_add_lantern(mount, Vector3(0.0, height + 1.35, 0.0))
+	_add_ladder(mount, Vector3(0, 0, 0.85), height, 0.0)
+
+
+## A rifle rack by the door.
+static func _add_rifle_rack(parent: Node3D, base: Vector3, yaw: float) -> void:
+	var mount := Node3D.new()
+	mount.position = base
+	mount.rotation.y = yaw
+	parent.add_child(mount)
+	var wood := _plain(Color(0.28, 0.2, 0.13), 0.9)
+	_add_box(mount, Vector3(1.0, 0.08, 0.1), Vector3(0, 0.9, 0), wood)
+	_add_box(mount, Vector3(1.0, 0.08, 0.1), Vector3(0, 0.3, 0), wood)
+	for i in 4:
+		_add_box(mount, Vector3(0.05, 1.2, 0.05), Vector3(-0.36 + i * 0.24, 0.65, 0.03), _plain(Color(0.12, 0.1, 0.09), 0.6, 0.3), Vector3(0.08, 0, 0))
+
+
+## A hand-lettered signboard hanging from a bracket.
+static func _add_hanging_sign(parent: Node3D, text: String, top: Vector3, yaw: float, color: Color) -> void:
+	var mount := Node3D.new()
+	mount.position = top
+	mount.rotation.y = yaw
+	parent.add_child(mount)
+	var iron := _plain(Color(0.1, 0.1, 0.1), 0.5, 0.5)
+	_add_box(mount, Vector3(0.05, 0.05, 1.1), Vector3(0, 0, 0.55), iron)
+	for z in [0.25, 0.9]:
+		_add_box(mount, Vector3(0.015, 0.2, 0.015), Vector3(0, -0.1, z), iron)
+	_add_box(mount, Vector3(0.06, 0.5, 0.8), Vector3(0, -0.4, 0.57), _plain(Color(0.22, 0.16, 0.1), 0.9))
+	_add_sign(mount, text, Vector3(0.04, -0.4, 0.57), Vector2(0.72, 0.4), 18, color, PI * 0.5)
+
+
+## A pole with a block and tackle for hauling goods up to the loft.
+static func _add_hoist(parent: Node3D, base: Vector3, yaw: float) -> void:
+	var mount := Node3D.new()
+	mount.position = base
+	mount.rotation.y = yaw
+	parent.add_child(mount)
+	var wood := _plain(Color(0.33, 0.24, 0.15), 0.9)
+	_add_box(mount, Vector3(0.14, 2.6, 0.14), Vector3(0, 1.3, 0), wood)
+	_add_box(mount, Vector3(0.1, 0.1, 1.3), Vector3(0, 2.5, 0.6), wood)
+	_add_box(mount, Vector3(0.08, 0.08, 0.7), Vector3(0, 2.05, 0.3), wood, Vector3(0.7, 0, 0))
+	_add_cylinder(mount, 0.012, 1.1, Vector3(0, 1.95, 1.2), _plain(Color(0.2, 0.17, 0.12), 0.9))
+	_add_box(mount, Vector3(0.45, 0.4, 0.45), Vector3(0, 1.2, 1.2), wood)
+
+
+## A lean-to shed against a wall, its roof sloping away from the wall (along +x if yaw = 0).
+static func _add_lean_to(parent: Node3D, center: Vector3, size: Vector3, yaw: float) -> Node3D:
+	var mount := Node3D.new()
+	mount.position = center
+	mount.rotation.y = yaw
+	parent.add_child(mount)
+	var timber := _craft(KIND_PLANKS, Color(0.38, 0.3, 0.2), Color(0.28, 0.22, 0.15))
+	var rust := _craft(KIND_METAL, Color(0.4, 0.22, 0.12), Color(0.27, 0.15, 0.09))
+	_add_box(mount, Vector3(0.1, size.y, size.z), Vector3(-size.x * 0.5 + 0.05, size.y * 0.5, 0), timber)
+	_add_box(mount, Vector3(size.x, size.y - 0.5, 0.08), Vector3(0, (size.y - 0.5) * 0.5, -size.z * 0.5 + 0.04), timber)
+	_add_box(mount, Vector3(0.12, size.y - 0.6, 0.12), Vector3(size.x * 0.5 - 0.06, (size.y - 0.6) * 0.5, size.z * 0.5 - 0.06), timber)
+	_add_box(mount, Vector3(0.12, size.y - 0.6, 0.12), Vector3(size.x * 0.5 - 0.06, (size.y - 0.6) * 0.5, -size.z * 0.5 + 0.06), timber)
+	_add_box(mount, Vector3(size.x + 0.5, 0.08, size.z + 0.4), Vector3(0.1, size.y - 0.25, 0), rust, Vector3(0, 0, -0.28))
+	return mount
+
+
+## Rusty tools and a gear wheel nailed to a wall.
+static func _add_gear(parent: Node3D, center: Vector3, radius: float, yaw: float) -> void:
+	var mount := Node3D.new()
+	mount.position = center
+	mount.rotation.y = yaw
+	parent.add_child(mount)
+	var iron := _plain(Color(0.25, 0.2, 0.16), 0.7, 0.6)
+	_add_cylinder(mount, radius, 0.06, Vector3.ZERO, iron).rotation.x = PI * 0.5
+	for i in 8:
+		var angle := i * TAU / 8.0
+		_add_box(mount, Vector3(radius * 0.36, radius * 0.3, 0.06), Vector3(cos(angle), sin(angle), 0) * radius * 1.05, iron, Vector3(0, 0, angle))
+	_add_cylinder(mount, radius * 0.3, 0.08, Vector3(0, 0, 0.01), _plain(Color(0.1, 0.1, 0.1), 0.5)).rotation.x = PI * 0.5
 
 
 # --- Collectivist props -----------------------------------------------------
