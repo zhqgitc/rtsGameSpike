@@ -194,7 +194,7 @@ func _print_trace(elapsed: float, left: Array[Unit], right: Array[Unit]) -> void
 			if not is_instance_valid(node) or node.is_dead():
 				continue
 			var unit := node as Unit
-			var key: String = Unit.State.keys()[unit.state].substr(0, 4)
+			var key: String = Unit.State.keys()[unit.state]
 			counts[key] = counts.get(key, 0) + 1
 			checksum += unit.global_position.x * 1.7 + unit.global_position.z * 3.1 + unit.health
 		parts.append(str(counts))
