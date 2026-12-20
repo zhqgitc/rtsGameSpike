@@ -22,7 +22,15 @@ const GROUP := &"terrain"
 ## war can hide walls the player has not explored yet.
 var obstacle_meshes: Array[MeshInstance3D] = []
 
-var _rebake_pending: bool = false
+## Ticks between a rebake starting and the new navmesh taking effect. The bake runs
+## on a thread meanwhile; swapping it in at a fixed tick keeps the sim deterministic
+## (a thread finishes after a real-time delay, not after a fixed number of ticks).
+const REBAKE_DELAY_TICKS := 15
+
+var _rebake_requested: bool = false
+var _baking: NavigationMesh
+var _baking_source: NavigationMeshSourceGeometryData3D
+var _apply_tick: int = -1
 
 
 func _ready() -> void:
@@ -65,23 +73,62 @@ func _ready() -> void:
 	add_child(body)
 
 	_setup_navigation()
-	bake_finished.connect(_on_bake_finished)
 	bake_navigation_mesh(false)
 
 
 ## Re-bake after obstacles were added or removed (buildings, depleted deposits).
-## Runs on a thread; a request during a running bake is queued.
+## Starts at the next tick and takes effect REBAKE_DELAY_TICKS later; requests
+## made while a bake is running start once it has been applied.
 func rebake() -> void:
-	if is_baking():
-		_rebake_pending = true
-		return
-	bake_navigation_mesh(true)
+	_rebake_requested = true
 
 
-func _on_bake_finished() -> void:
-	if _rebake_pending:
-		_rebake_pending = false
-		bake_navigation_mesh(true)
+## Bake right away, blocking (setting up the map before the game starts).
+func rebake_now() -> void:
+	_drop_freed_sources()
+	bake_navigation_mesh(false)
+
+
+func _physics_process(_delta: float) -> void:
+	var tick := Engine.get_physics_frames()
+	if _baking != null and tick >= _apply_tick:
+		_apply_bake()
+	if _rebake_requested and _baking == null:
+		_rebake_requested = false
+		_start_bake(tick)
+
+
+func _start_bake(tick: int) -> void:
+	_drop_freed_sources()
+	_baking_source = NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(navigation_mesh, _baking_source, self)
+	_baking = navigation_mesh.duplicate() as NavigationMesh
+	NavigationServer3D.bake_from_source_geometry_data_async(_baking, _baking_source)
+	_apply_tick = tick + REBAKE_DELAY_TICKS
+
+
+func _apply_bake() -> void:
+	var mesh := _baking
+	if NavigationServer3D.is_baking_navigation_mesh(mesh):
+		# The thread is late (slow machine, sped-up sim): bake the same source here.
+		# Same input, same mesh, so the result does not depend on the thread.
+		mesh = navigation_mesh.duplicate() as NavigationMesh
+		NavigationServer3D.bake_from_source_geometry_data(mesh, _baking_source)
+	navigation_mesh = mesh
+	_baking = null
+	_baking_source = null
+
+
+## Wrecks and depleted deposits are freed at the end of the frame, which may be
+## several ticks away; take them out of the bake now.
+func _drop_freed_sources() -> void:
+	for node in get_tree().get_nodes_in_group(NAV_SOURCE_GROUP):
+		var current: Node = node
+		while current != null:
+			if current.is_queued_for_deletion():
+				node.remove_from_group(NAV_SOURCE_GROUP)
+				break
+			current = current.get_parent()
 
 
 func _setup_navigation() -> void:
