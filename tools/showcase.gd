@@ -14,13 +14,13 @@ func _initialize() -> void:
 			out = argument.get_slice("=", 1)
 	DirAccess.make_dir_recursive_absolute(out)
 	root.size = SIZE
-	await _shoot(_units(), Vector3(0, 1.0, 0), 0.0, out + "/units.png")
-	await _shoot(_buildings("collectivist"), Vector3(0, 5, 0), 0.0, out + "/collectivist_buildings.png")
-	await _shoot(_buildings("libertarian"), Vector3(0, 3, 0), 0.0, out + "/libertarian_buildings.png")
+	await _shoot(_units(), out + "/units.png")
+	await _shoot(_buildings("collectivist"), out + "/collectivist_buildings.png")
+	await _shoot(_buildings("libertarian"), out + "/libertarian_buildings.png")
 	for faction in ["collectivist", "libertarian"]:
 		for file in DirAccess.get_files_at("res://data/buildings"):
 			if file.begins_with(faction) and file.ends_with(".tres"):
-				await _shoot(_buildings(faction, file), Vector3(0, 2.2, 0), 0.0, out + "/" + file.get_basename() + ".png")
+				await _shoot(_buildings(faction, file), out + "/" + file.get_basename() + ".png")
 	quit()
 
 
@@ -64,7 +64,7 @@ func _buildings(faction: String, only: String = "") -> Node3D:
 	return row
 
 
-func _shoot(subject: Node3D, target: Vector3, distance: float, path: String) -> void:
+func _shoot(subject: Node3D, path: String) -> void:
 	var stage := Node3D.new()
 	root.add_child(stage)
 	stage.add_child(subject)
@@ -92,11 +92,12 @@ func _shoot(subject: Node3D, target: Vector3, distance: float, path: String) -> 
 	stage.add_child(camera)
 	camera.fov = 35.0
 	camera.current = true
-	var extent := _extent(subject)
-	distance = extent / 1.44 * 1.05
-	target.x = _center(subject)
+	await process_frame # global transforms are only valid once the stage is in the tree
 	var side := -1.0 if subject.get_child(0) is UnitModel else 1.0 # figures face -Z, buildings +Z
-	camera.look_at_from_position(target + Vector3(0, distance * 0.3, distance * side), target)
+	var view := Vector3(0, 0.3, side).normalized()
+	var bounds := _bounds(subject)
+	var target := bounds.get_center()
+	camera.look_at_from_position(target + view * _fit_distance(bounds, camera.fov, view), target)
 	for i in 6:
 		await process_frame
 	root.get_texture().get_image().save_png(path)
@@ -105,26 +106,35 @@ func _shoot(subject: Node3D, target: Vector3, distance: float, path: String) -> 
 	await process_frame
 
 
-## Total width of the row, for framing the camera.
-func _extent(subject: Node3D) -> float:
-	var left := INF
-	var right := -INF
-	for child in subject.get_children():
-		left = minf(left, child.position.x)
-		right = maxf(right, child.position.x)
-	return (right - left) + (_pad(subject))
+## World-space box around everything visible in the subject.
+func _bounds(subject: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	# Geometry only: lights are visual instances too, but their box spans their range.
+	for node in subject.find_children("*", "GeometryInstance3D", true, false):
+		var visual := node as GeometryInstance3D
+		if not visual.is_visible_in_tree():
+			continue
+		var part := visual.global_transform * visual.get_aabb()
+		box = part if first else box.merge(part)
+		first = false
+	return box
 
 
-func _center(subject: Node3D) -> float:
-	var left := INF
-	var right := -INF
-	for child in subject.get_children():
-		left = minf(left, child.position.x)
-		right = maxf(right, child.position.x)
-	return subject.position.x + (left + right) * 0.5
-
-
-func _pad(subject: Node3D) -> float:
-	if subject.get_child(0) is UnitModel:
-		return 2.0
-	return 20.0 if subject.get_child_count() > 1 else 17.0
+## Camera distance from the box centre at which the whole box fits the frame, with a
+## small margin. Checks all eight corners against the vertical and horizontal FOV.
+func _fit_distance(bounds: AABB, fov_degrees: float, view: Vector3) -> float:
+	var forward := -view
+	var right := forward.cross(Vector3.UP).normalized()
+	var up := right.cross(forward)
+	var tan_v := tan(deg_to_rad(fov_degrees) * 0.5)
+	var view_size := root.get_visible_rect().size # the window may not honour SIZE exactly
+	var tan_h := tan_v * view_size.x / view_size.y
+	var center := bounds.get_center()
+	var distance := 0.0
+	for i in 8:
+		var corner := bounds.get_endpoint(i) - center
+		var depth := corner.dot(forward) # positive: farther from the camera than the centre
+		distance = maxf(distance, absf(corner.dot(right)) / tan_h - depth)
+		distance = maxf(distance, absf(corner.dot(up)) / tan_v - depth)
+	return distance * 1.08
