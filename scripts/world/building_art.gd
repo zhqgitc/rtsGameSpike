@@ -252,7 +252,9 @@ static func _militia_hall(root: Node3D, def: BuildingDef) -> void:
 	_add_window(root, Vector3(-1.3, 1.3, 1.34), Vector2(0.5, 0.5), 0.0, shutter)
 	_add_window(root, Vector3(1.3, 1.3, 1.34), Vector2(0.5, 0.5), 0.0, shutter)
 	_add_rifle_rack(root, Vector3(-1.9, 0.0, 1.45), 0.0)
-	_add_watchtower(root, Vector3(-3.0, 0.0, -1.0), 3.0)
+	# The tower rises out of the back-left corner of the hall, so it stays inside the
+	# footprint (collision and selection use def.size).
+	_add_watchtower(root, Vector3(-1.25, 0.0, -1.2), 3.0)
 	_add_lantern(root, Vector3(-0.85, 1.9, 1.5))
 	_add_lantern(root, Vector3(0.85, 1.9, 1.5))
 	for pos in [Vector3(-2.3, 0.0, 1.9), Vector3(2.3, 0.0, 1.4)]:
