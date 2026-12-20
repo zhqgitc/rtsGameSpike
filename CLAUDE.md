@@ -20,6 +20,7 @@ RTS game spike (C&C / StarCraft / Warcraft style). See `PLAN.md` for scope and m
 
 ## Architecture rules
 - Game logic (units, orders, combat, economy, fog) runs on a fixed tick, separate from rendering and UI. This keeps replays and lockstep multiplayer possible later.
+- The sim must be deterministic: same inputs, same result, on every run. Navigation avoidance runs single-threaded and map/region updates are synchronous (`[navigation]` in `project.godot`): threaded avoidance made identical runs diverge within a second. Don't re-enable them, and don't let real time (frame rate, thread timing, `Time`) influence sim state. Check with `tools/balance.gd ... trace` run twice.
 - Content is data-driven: units and buildings live in resource files under `data/`. Adding a unit should be a data edit, not a code change.
 - Gameplay code lives in `scripts/sim/`, UI and camera in `scripts/ui/`, AI in `scripts/ai/`, world/map presentation in `scripts/world/`. Sim code must not depend on UI code.
 - Art sits behind an asset interface (model/texture referenced from data), so placeholders can be swapped for real assets without code changes.
