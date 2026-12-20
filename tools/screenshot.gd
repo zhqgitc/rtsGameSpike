@@ -9,15 +9,21 @@ const SIZE := Vector2i(1920, 1080)
 var _main: Node
 var _camera: RTSCamera
 var _out := "shots/game"
+var _day: int = -1
 
 
 func _initialize() -> void:
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("out="):
 			_out = argument.get_slice("=", 1)
+		elif argument.begins_with("day="):
+			_day = int(argument.get_slice("=", 1))
 	DirAccess.make_dir_recursive_absolute(_out)
 	root.size = SIZE
 	_main = load("res://scenes/main.tscn").instantiate()
+	if _day >= 0:
+		var atmosphere: Atmosphere = _main.get_node("Atmosphere")
+		atmosphere.day = Atmosphere.PRESET_IDS[_day]
 	root.add_child(_main)
 	await create_timer(1.0).timeout
 	_main.get_node("FactionPicker").find_children("*", "Button", true, false)[0].pressed.emit()
