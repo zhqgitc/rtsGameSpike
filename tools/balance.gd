@@ -42,10 +42,19 @@ func _initialize() -> void:
 	for unit in get_nodes_in_group("units"):
 		unit.queue_free()
 	await process_frame
+	# Speed up by running more ticks per second, not longer ticks: a scaled tick
+	# would round attack cooldowns up to whole ticks (at 20x a 1.4 s cooldown
+	# becomes 1.67 s, a 1.0 s one stays 1.0 s) and skew the results.
+	var base_ticks := Engine.physics_ticks_per_second
+	var base_steps := Engine.max_physics_steps_per_frame
+	Engine.physics_ticks_per_second = roundi(base_ticks * _scale)
+	Engine.max_physics_steps_per_frame = maxi(base_steps, ceili(base_steps * _scale))
 	Engine.time_scale = _scale
 	for scenario in _scenarios:
 		await _run_scenario(scenario)
 	Engine.time_scale = 1.0
+	Engine.physics_ticks_per_second = base_ticks
+	Engine.max_physics_steps_per_frame = base_steps
 	quit()
 
 
@@ -99,7 +108,9 @@ func _fight(left_def: UnitDef, left_count: int, right_def: UnitDef, right_count:
 	Orders.move_group(right, Vector3(-SEPARATION, 0, ARENA_Z), true)
 	var elapsed := 0.0
 	while elapsed < MAX_FIGHT_SECONDS:
-		await create_timer(1.0).timeout
+		# Counted in physics time: if the machine cannot run every tick, the sim slows
+		# down rather than the clock running ahead of it.
+		await create_timer(1.0, true, true).timeout
 		elapsed += 1.0
 		if _alive(left) == 0 or _alive(right) == 0:
 			break
