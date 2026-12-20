@@ -12,7 +12,8 @@ RTS game spike (C&C / StarCraft / Warcraft style). See `PLAN.md` for scope and m
 - **Always create a feature or session branch before changing anything, and always branch from `develop`.**
 - **Commit only to feature/session branches.** Never commit to `develop` unless the owner explicitly says so.
 - **Never merge a feature branch into `develop` directly. Integration happens only through a pull request (base `develop`), which the owner reviews and merges.**
-- Don't push or open PRs without the owner asking (or confirming); opening a PR for finished work is the expected path to `develop`.
+- Push feature/session branches and open or update PRs (base `develop`) without asking first; a PR is the expected path to `develop`.
+- After pushing code changes, trigger a Greptile review by commenting `@greptileai review` on the PR, wait for it, then verify and fix its findings. Skip the trigger for non-code changes (docs, `PLAN.md`, `CLAUDE.md`).
 - A `master` branch will be created later, on the owner's say-so.
 - Commit messages: short imperative subject, body explains why. End with the attribution line configured for the session.
 - One logical change per commit; don't commit `.godot/` or generated files.
