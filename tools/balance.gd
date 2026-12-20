@@ -28,6 +28,8 @@ var _trials: int = 5
 var _scale: float = 8.0
 var _rng := RandomNumberGenerator.new()
 var _trace := false
+## Keeps set= overrides alive until the game scene loads the same resources.
+var _overridden: Array[Resource] = []
 var _fight_start_tick: int = 0
 var _callbacks: int = 0
 
@@ -40,11 +42,15 @@ func _initialize() -> void:
 	await create_timer(1.0, true, false, true).timeout
 	_main.get_node("FactionPicker").find_children("*", "Button", true, false)[0].pressed.emit()
 	await create_timer(0.5, true, false, true).timeout
-	# An empty arena: no starting units, no AI.
+	# An empty arena: no starting units, no AI, and no buildings (attack-moving units
+	# would go for an HQ, and destroying one ends the match and pauses the game).
 	_main.get_node("AIController").set_physics_process(false)
 	for unit in get_nodes_in_group("units"):
 		unit.queue_free()
-	await process_frame
+	for building in get_nodes_in_group(Building.GROUP):
+		building.queue_free()
+	(_main.get_node("Terrain") as Terrain).rebake()
+	await create_timer(1.0, true, false, true).timeout # the rebake takes effect
 	# Speed up by running more ticks per second, not longer ticks: a scaled tick
 	# would round attack cooldowns up to whole ticks (at 20x a 1.4 s cooldown
 	# becomes 1.67 s, a 1.0 s one stays 1.0 s) and skew the results.
@@ -75,6 +81,7 @@ func _parse_arguments() -> void:
 			var parts := spec.split(".")
 			var def := load(UNITS[StringName(parts[0])]) as Resource
 			def.set(parts[1], float(value) if "." in value else int(value))
+			_overridden.append(def) # an unreferenced resource leaves the cache and reloads unchanged
 			print("override: ", parts[0], ".", parts[1], " = ", def.get(parts[1]))
 		elif argument.count(":") == 3:
 			_scenarios.append(argument.split(":"))
