@@ -19,6 +19,7 @@ attack_cooldown = 1.4
 projectile_speed = 30.0
 acquire_range = 14.0
 retreat_health_fraction = 0.3
+panic_chance = 0.01
 train_costs = {
 &"materials": 60,
 &"capital": 20

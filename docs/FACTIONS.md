@@ -22,6 +22,7 @@ Source: owner's description. Mechanics below marked *(draft)* are my proposals, 
 - Contracts: trade and hire mechanics (contractors/mercenaries, trade between buildings) instead of central orders
 - Economy bonuses from the number of independent producers
 - Flexible, self-organizing; weak against massed assault if caught unprepared
+- Nobody dies for a bigger cause: any hit carries a small chance (1%) that a unit has had enough and runs from the fight, whatever its health (owner decision, 2026-12-21)
 
 ## Contrast axis
 Central plan vs. spontaneous order. Mass vs. individual. One big target vs. many small ones.

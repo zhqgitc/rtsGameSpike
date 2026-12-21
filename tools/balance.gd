@@ -32,6 +32,7 @@ var _trace := false
 var _overridden: Array[Resource] = []
 var _fight_start_tick: int = 0
 var _callbacks: int = 0
+var _panics: int = 0
 
 
 func _initialize() -> void:
@@ -98,6 +99,7 @@ func _run_scenario(scenario: PackedStringArray) -> void:
 	var left_left := 0.0
 	var right_left := 0.0
 	var seconds := 0.0
+	_panics = 0
 	for trial in _trials:
 		_rng.seed = 1000 + trial
 		var result := await _fight(left_def, left_count, right_def, right_count)
@@ -106,10 +108,10 @@ func _run_scenario(scenario: PackedStringArray) -> void:
 		left_left += result["left_alive"] / float(left_count)
 		right_left += result["right_alive"] / float(right_count)
 		seconds += result["seconds"]
-	print("%2d %-10s (cost %4d)  vs  %2d %-10s (cost %4d)  ->  %s wins %d/%d   survivors: %3d%% / %3d%%   avg fight %3ds" % [
+	print("%2d %-10s (cost %4d)  vs  %2d %-10s (cost %4d)  ->  %s wins %d/%d   survivors: %3d%% / %3d%%   avg fight %3ds   panics %d" % [
 		left_count, scenario[0], left_cost, right_count, scenario[1], right_cost,
 		scenario[0], left_wins, _trials,
-		roundi(left_left / _trials * 100.0), roundi(right_left / _trials * 100.0), roundi(seconds / _trials)])
+		roundi(left_left / _trials * 100.0), roundi(right_left / _trials * 100.0), roundi(seconds / _trials), _panics])
 
 
 ## One battle. Returns who won, how many of each side survived, and how long it took.
@@ -120,6 +122,8 @@ func _fight(left_def: UnitDef, left_count: int, right_def: UnitDef, right_count:
 	Orders.move_group(right, Vector3(-SEPARATION, 0, ARENA_Z), true)
 	var elapsed := 0.0
 	_fight_start_tick = Engine.get_physics_frames()
+	for unit in left + right:
+		unit.panicked.connect(func() -> void: _panics += 1)
 	if _trace:
 		for unit in left + right:
 			unit._agent.velocity_computed.connect(func(_v: Vector3) -> void: _callbacks += 1)

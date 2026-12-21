@@ -66,6 +66,7 @@ func _spawn_unit(def: UnitDef, pos: Vector3) -> void:
 	($FogPresenter as FogPresenter).apply_to_unit(unit)
 	unit.health_changed.connect(_on_unit_hurt.bind(unit))
 	unit.died.connect(_on_unit_died)
+	unit.panicked.connect(_on_unit_panicked.bind(unit))
 
 
 func _on_unit_hurt(_current: int, _maximum: int, unit: Unit) -> void:
@@ -78,6 +79,12 @@ func _on_unit_died(target: Damageable) -> void:
 	var effects := Effects.find(get_tree())
 	if effects != null:
 		effects.unit_death(target as Unit)
+
+
+func _on_unit_panicked(unit: Unit) -> void:
+	var effects := Effects.find(get_tree())
+	if effects != null and is_instance_valid(unit):
+		effects.unit_panic(unit)
 
 
 ## Decorative debris goes everywhere except around bases, deposits and walls.
