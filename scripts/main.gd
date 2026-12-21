@@ -28,7 +28,7 @@ func _ready() -> void:
 	_setup_collectivists()
 	_setup_libertarians()
 	# Buildings and deposits are new obstacles: bake them into the navmesh.
-	_terrain.rebake()
+	_terrain.rebake_now()
 	_scatter_props()
 
 
@@ -129,9 +129,7 @@ func _on_building_died(target: Damageable) -> void:
 	var effects := Effects.find(get_tree())
 	if effects != null and building != null:
 		effects.building_collapse(building.global_position, Vector2(building.def.size.x, building.def.size.z), building.def.size.y)
-	# The wreck is freed at the end of the frame; bake once it is gone.
-	await get_tree().process_frame
-	_terrain.rebake()
+	_terrain.rebake() # leaves out the wreck, which is already queued for deletion
 
 
 func _spawn_building(def: BuildingDef, pos: Vector3) -> void:
@@ -150,6 +148,4 @@ func _spawn_deposit(pos: Vector3) -> void:
 
 
 func _on_deposit_depleted() -> void:
-	# The deposit is freed at the end of the frame; bake once it is gone.
-	await get_tree().process_frame
-	_terrain.rebake()
+	_terrain.rebake() # leaves out the deposit, which is already queued for deletion
