@@ -13,6 +13,7 @@ id = &"libertarian_prospector"
 display_name = "Prospector"
 faction = &"libertarians"
 max_health = 50
+panic_chance = 0.01
 move_speed = 4.5
 formation_spacing = 3.0
 attack_damage = 0
