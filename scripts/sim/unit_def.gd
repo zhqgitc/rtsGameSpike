@@ -25,6 +25,9 @@ enum Shape { BOX, CAPSULE }
 ## Below this share of max health the unit stops fighting and flees.
 ## 0 = never retreats (Collectivist obedience).
 @export_range(0.0, 1.0) var retreat_health_fraction: float = 0.0
+## Chance per hit taken that the unit has had enough and runs from the fight,
+## whatever its health (Libertarians won't die for a bigger cause). 0 = never.
+@export_range(0.0, 1.0) var panic_chance: float = 0.0
 
 @export_group("Senses")
 ## How far this unit sees (reveals fog of war). Combat units should see at

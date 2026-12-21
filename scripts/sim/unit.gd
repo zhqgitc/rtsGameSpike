@@ -6,6 +6,8 @@ extends Damageable
 
 ## The unit just attacked (a shot or a blow); animation and effects listen.
 signal fired
+## The unit lost its nerve and is running from the fight (see UnitDef.panic_chance).
+signal panicked
 
 enum State { IDLE, MOVING, ATTACKING, RETREATING, ATTACK_MOVING }
 
@@ -24,8 +26,6 @@ const FACE_TURN_RATE := 10.0
 const STANDING_PRIORITY := 0.5
 ## Ignore pushes weaker than this so idle units don't jitter.
 const NUDGE_MIN_SPEED := 0.15
-
-static var _spawn_counter: int = 0
 
 var def: UnitDef
 var state: State = State.IDLE
@@ -47,15 +47,19 @@ var _scan_timer: float = 0.0
 var _repath_timer: float = 0.0
 var _stall_time: float = 0.0
 var _job: Job
+## This unit's own random numbers, seeded per match and spawn order (deterministic).
+var _rng: RandomNumberGenerator
 
 
 func setup(unit_def: UnitDef) -> void:
 	def = unit_def
 	health = def.max_health
 	name = "%s_%d" % [def.id, get_instance_id()]
+	var session := Session.find(get_tree()) if is_inside_tree() else null
+	var serial := session.next_serial() if session != null else 0
+	_rng = session.rng_for(serial) if session != null else RandomNumberGenerator.new()
 	# Deterministic stagger so units don't all scan in the same tick.
-	_scan_timer = (_spawn_counter % 5) * (SCAN_INTERVAL / 5.0)
-	_spawn_counter += 1
+	_scan_timer = (serial % 5) * (SCAN_INTERVAL / 5.0)
 	add_to_group(GROUP)
 	_build_model()
 	_build_selection_ring()
@@ -188,7 +192,14 @@ func is_demoralized() -> bool:
 
 
 ## Hit while idle or on an attack-move: hit back, or flee if too hurt to fight.
+## Any hit may also make a unit with a panic_chance run, whatever it was doing.
 func _on_damaged(attacker: Damageable) -> void:
+	if def.panic_chance > 0.0 and state != State.RETREATING and attacker != null and not attacker.is_dead():
+		if _rng.randf() < def.panic_chance:
+			_job = null
+			_begin_retreat(attacker)
+			panicked.emit()
+			return
 	var can_respond := state == State.IDLE or state == State.ATTACK_MOVING
 	if def.can_attack() and can_respond and attacker != null and not attacker.is_dead():
 		if is_demoralized():

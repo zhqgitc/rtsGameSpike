@@ -66,6 +66,27 @@ func unit_death(unit: Unit) -> void:
 	tween.tween_callback(corpse.queue_free)
 
 
+## A unit loses its nerve: a short shout floats up from it and fades.
+func unit_panic(unit: Unit) -> void:
+	var pos := unit.global_position + Vector3.UP * (unit.def.size.y + 0.9)
+	if not _can_see(pos):
+		return
+	var shout := Label3D.new()
+	shout.text = "Not my fight!"
+	shout.font_size = 40
+	shout.outline_size = 10
+	shout.modulate = Color(1.0, 0.85, 0.3)
+	shout.outline_modulate = Color(0.1, 0.08, 0.05)
+	shout.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	shout.no_depth_test = true
+	shout.position = pos
+	add_child(shout)
+	var tween := create_tween().set_parallel()
+	tween.tween_property(shout, "position:y", pos.y + 1.2, 1.6)
+	tween.tween_property(shout, "modulate:a", 0.0, 1.6).set_delay(0.6)
+	tween.chain().tween_callback(shout.queue_free)
+
+
 # --- Buildings --------------------------------------------------------------
 
 ## A building comes down: dust, flying debris, a rubble pile, a column of smoke
