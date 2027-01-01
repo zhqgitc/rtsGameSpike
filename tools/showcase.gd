@@ -32,7 +32,7 @@ func _units() -> Node3D:
 			defs.append(load("res://data/units/" + file) as UnitDef)
 	var x := 0.0
 	for def in defs:
-		var copies := 3 if def.id.begins_with("libertarian") or str(def.id).contains("freeholder") else 1
+		var copies := 1 if def.is_hero else (3 if def.id.begins_with("libertarian") or str(def.id).contains("freeholder") else 1)
 		for i in copies:
 			var model := UnitArt.build(def, 11 + i * 7)
 			if model.flash != null:

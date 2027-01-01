@@ -13,6 +13,7 @@ const RUBBLE_SECONDS := 70.0
 static var _soft_texture: GradientTexture2D
 
 var _corpses: Array[Node3D] = []
+var _last_cry_ms: Dictionary = {} ## unit instance id -> last shout timestamp (presentation-only)
 
 
 static func find(tree: SceneTree) -> Effects:
@@ -68,22 +69,59 @@ func unit_death(unit: Unit) -> void:
 
 ## A unit loses its nerve: a short shout floats up from it and fades.
 func unit_panic(unit: Unit) -> void:
+	_floating_shout(unit, "Not my fight!", Color(1.0, 0.85, 0.3), 40)
+
+
+## Bold hero battle cry (throttled per unit so it stays punchy, not noisy).
+func battle_cry(unit: Unit, text: String) -> void:
+	if text.is_empty() or unit == null or not is_instance_valid(unit):
+		return
+	var id := unit.get_instance_id()
+	var now := Time.get_ticks_msec()
+	if now - int(_last_cry_ms.get(id, -10000)) < 4500:
+		return
+	_last_cry_ms[id] = now
+	_floating_shout(unit, text, Color(1.0, 0.72, 0.14), 52)
+
+
+## Intense spark and dust burst when a chainsaw bites into a target.
+func chainsaw_cut(pos: Vector3) -> void:
+	if not _can_see(pos):
+		return
+	var sparks := spark_emitter()
+	sparks.position = pos
+	sparks.scale_amount_min = 0.08
+	sparks.scale_amount_max = 0.16
+	sparks.amount = 14
+	_add_and_free(sparks, 0.55)
+	dust_puff(pos, 0.45, 5)
+
+
+## Golden expanding ring and sparks celebrating a hero entering the field.
+func hero_spawn(pos: Vector3) -> void:
+	if not _can_see(pos):
+		return
+	order_marker(pos, Color(1.0, 0.82, 0.18, 0.95))
+	chainsaw_cut(pos + Vector3.UP * 0.9)
+
+
+func _floating_shout(unit: Unit, text: String, color: Color, font_size: int) -> void:
 	var pos := unit.global_position + Vector3.UP * (unit.def.size.y + 0.9)
 	if not _can_see(pos):
 		return
 	var shout := Label3D.new()
-	shout.text = "Not my fight!"
-	shout.font_size = 40
+	shout.text = text
+	shout.font_size = font_size
 	shout.outline_size = 10
-	shout.modulate = Color(1.0, 0.85, 0.3)
+	shout.modulate = color
 	shout.outline_modulate = Color(0.1, 0.08, 0.05)
 	shout.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	shout.no_depth_test = true
 	shout.position = pos
 	add_child(shout)
 	var tween := create_tween().set_parallel()
-	tween.tween_property(shout, "position:y", pos.y + 1.2, 1.6)
-	tween.tween_property(shout, "modulate:a", 0.0, 1.6).set_delay(0.6)
+	tween.tween_property(shout, "position:y", pos.y + 1.4, 1.7)
+	tween.tween_property(shout, "modulate:a", 0.0, 1.7).set_delay(0.7)
 	tween.chain().tween_callback(shout.queue_free)
 
 

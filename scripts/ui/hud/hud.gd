@@ -252,11 +252,15 @@ func _fill_queue_slots(building: Building) -> void:
 
 func _show_unit(unit: Unit) -> void:
 	_selection_panel.visible = true
-	_title.text = unit.def.display_name
+	_title.text = ("★ %s" % unit.def.display_name) if unit.def.is_hero else unit.def.display_name
 	_hp_bar.visible = true
 	_hp_bar.max_value = unit.def.max_health
 	_hp_bar.value = unit.health
 	var detail := "HP %d / %d   %s" % [unit.health, unit.def.max_health, _state_name(unit.state)]
+	if unit.def.is_hero:
+		detail = "HERO   " + detail
+		if unit.def.courage_aura_radius > 0.0:
+			detail += "   Aura: allies hold firm"
 	if unit.def.can_harvest():
 		detail += "   Carrying %d / %d" % [unit.carried(), unit.def.carry_capacity]
 	_detail.text = detail

@@ -39,6 +39,8 @@ static func build(def: UnitDef, seed_value: int) -> UnitModel:
 		&"libertarian_prospector":
 			_prospector(model, rng)
 			variation = rng.randf_range(0.94, 1.05)
+		&"libertarian_el_javo":
+			_el_javo(model)
 		_:
 			_generic(model, def)
 	model.scale = Vector3.ONE * (def.size.y / 1.8) * variation
@@ -52,9 +54,16 @@ static func _conscript(m: UnitModel) -> void:
 		"stock": 1.28, "coat": RED_COAT, "trousers": Color(0.17, 0.11, 0.1), "skin": Color(0.8, 0.62, 0.5),
 		"long_coat": true, "hat": &"ushanka", "hat_color": Color(0.33, 0.33, 0.34),
 	})
+	# G5b silhouette details: upturned collar, belt with buckle, ammo pouches, red shoulder tabs.
+	_box(m.body, Vector3(0.56, 0.14, 0.32), Vector3(0, 0.6, 0.01), RED_COAT.darkened(0.22))
+	_box(m.body, Vector3(0.62, 0.08, 0.38), Vector3(0, 0.16, 0.0), Color(0.12, 0.09, 0.07))
+	_box(m.body, Vector3(0.12, 0.1, 0.06), Vector3(0, 0.16, -0.19), Color(0.75, 0.62, 0.25))
+	for side in [-1.0, 1.0]:
+		_box(m.body, Vector3(0.14, 0.12, 0.09), Vector3(side * 0.2, 0.14, -0.18), Color(0.2, 0.14, 0.1))
+		_box(m.body, Vector3(0.16, 0.05, 0.28), Vector3(side * 0.32, 0.62, 0.0), Color(0.78, 0.14, 0.12))
 	m.stride = 0.8
 	m.melee = true
-	_rifle(m, 1.1, true)
+	_rifle(m, 1.15, true)
 
 
 static func _laborer(m: UnitModel) -> void:
@@ -62,6 +71,10 @@ static func _laborer(m: UnitModel) -> void:
 		"stock": 1.2, "coat": Color(0.88, 0.45, 0.1), "trousers": Color(0.2, 0.15, 0.13), "skin": Color(0.8, 0.62, 0.5),
 		"hat": &"hardhat", "hat_color": Color(0.92, 0.6, 0.08),
 	})
+	# G5b silhouette details: reflective vest stripes and tool belt pouch.
+	for y in [0.16, 0.36]:
+		_box(m.body, Vector3(0.57, 0.05, 0.35), Vector3(0, y, 0.0), Color(0.92, 0.9, 0.55))
+	_box(m.body, Vector3(0.16, 0.14, 0.12), Vector3(0.24, 0.08, 0.14), Color(0.22, 0.18, 0.14))
 	m.stride = 0.85
 	_tool(m, &"shovel")
 
@@ -70,34 +83,146 @@ static func _laborer(m: UnitModel) -> void:
 
 static func _freeholder(m: UnitModel, rng: RandomNumberGenerator) -> void:
 	var hats: Array[StringName] = [&"cowboy", &"cowboy", &"cap", &"wide", &"none"]
+	var coat := COATS[rng.randi() % COATS.size()]
+	var stock := rng.randf_range(0.92, 1.05)
 	_figure(m, {
-		"stock": rng.randf_range(0.92, 1.05), "coat": COATS[rng.randi() % COATS.size()], "trousers": TROUSERS[rng.randi() % TROUSERS.size()],
+		"stock": stock, "coat": coat, "trousers": TROUSERS[rng.randi() % TROUSERS.size()],
 		"skin": SKINS[rng.randi() % SKINS.size()], "hair": HAIRS[rng.randi() % HAIRS.size()],
 		"long_coat": rng.randf() < 0.7, "hat": hats[rng.randi() % hats.size()],
 		"hat_color": COATS[rng.randi() % COATS.size()].darkened(0.1), "scarf": GOLD,
 		"gear": [&"backpack", &"bandolier", &"none"][rng.randi() % 3],
 	})
-	_rifle(m, 1.35, false)
+	# G5b silhouette details: duster shoulder capelet and trailing scarf tail in back.
+	_box(m.body, Vector3(0.58 * stock, 0.14, 0.34 * stock), Vector3(0, 0.56, 0.01), coat.darkened(0.14))
+	_box(m.body, Vector3(0.08, 0.32, 0.03), Vector3(-0.06, 0.45, 0.16 * stock), GOLD)
+	_rifle(m, 1.4, false)
 
 
 static func _volunteer(m: UnitModel, rng: RandomNumberGenerator) -> void:
 	var hats: Array[StringName] = [&"cap", &"cap", &"none", &"wide"]
+	var stock := rng.randf_range(0.9, 1.05)
+	var coat := CIVILIAN_COATS[rng.randi() % CIVILIAN_COATS.size()]
 	_figure(m, {
-		"stock": rng.randf_range(0.9, 1.05), "coat": CIVILIAN_COATS[rng.randi() % CIVILIAN_COATS.size()], "trousers": TROUSERS[rng.randi() % TROUSERS.size()],
+		"stock": stock, "coat": coat, "trousers": TROUSERS[rng.randi() % TROUSERS.size()],
 		"skin": SKINS[rng.randi() % SKINS.size()], "hair": HAIRS[rng.randi() % HAIRS.size()],
-		"hat": hats[rng.randi() % hats.size()], "hat_color": CIVILIAN_COATS[rng.randi() % CIVILIAN_COATS.size()].darkened(0.2),
+		"hat": hats[rng.randi() % hats.size()], "hat_color": coat.darkened(0.2),
 		"scarf": GOLD, "gear": [&"backpack", &"none"][rng.randi() % 2],
 	})
-	_rifle(m, 0.95, false)
+	# G5b silhouette details: light shirt collar and contrasting chest vest.
+	_box(m.body, Vector3(0.24 * stock, 0.36, 0.3 * stock), Vector3(0, 0.32, 0.0), coat.lightened(0.18))
+	_box(m.body, Vector3(0.22 * stock, 0.08, 0.04), Vector3(0, 0.56, -0.15 * stock), Color(0.88, 0.85, 0.78))
+	_rifle(m, 0.98, false)
 
 
 static func _prospector(m: UnitModel, rng: RandomNumberGenerator) -> void:
+	var stock := rng.randf_range(0.9, 1.0)
 	_figure(m, {
-		"stock": rng.randf_range(0.9, 1.0), "coat": Color(0.3, 0.5, 0.36), "trousers": TROUSERS[rng.randi() % TROUSERS.size()],
+		"stock": stock, "coat": Color(0.3, 0.5, 0.36), "trousers": TROUSERS[rng.randi() % TROUSERS.size()],
 		"skin": SKINS[rng.randi() % SKINS.size()], "hair": HAIRS[rng.randi() % HAIRS.size()],
 		"hat": &"wide", "hat_color": Color(0.55, 0.45, 0.28), "scarf": GOLD, "gear": &"backpack",
 	})
+	# G5b silhouette details: rolled bedroll and glinting gold pan/lantern on pack.
+	var roll := _cylinder(m.body, 0.08, 0.42 * stock, Vector3(0, 0.66, 0.22 * stock), Color(0.52, 0.42, 0.28))
+	roll.rotation.z = PI * 0.5
+	_cylinder(m.body, 0.11, 0.03, Vector3(0.18 * stock, 0.42, 0.32 * stock), Color(0.95, 0.78, 0.22))
 	_tool(m, &"pickaxe")
+
+
+## El Javo — Libertarian hero inspired by Javier Milei: black leather/suit
+## jacket, white shirt, gold tie, wild tousled dark hair, prominent sideburns,
+## golden aura ring, and a roaring safety-orange chainsaw.
+static func _el_javo(m: UnitModel) -> void:
+	var stock := 1.08
+	var jacket := Color(0.09, 0.09, 0.11)
+	var hair := Color(0.13, 0.09, 0.07)
+	_figure(m, {
+		"stock": stock, "coat": jacket, "trousers": Color(0.08, 0.08, 0.1),
+		"skin": Color(0.89, 0.73, 0.6), "long_coat": true, "hat": &"none",
+	})
+	var torso_h := 0.62
+	var head_y := torso_h + 0.17
+	# White dress shirt V-front, Libertarian gold tie, and flared jacket lapels.
+	_box(m.body, Vector3(0.18, 0.42, 0.05), Vector3(0, 0.39, -0.145 * stock), Color(0.94, 0.94, 0.92))
+	_box(m.body, Vector3(0.065, 0.36, 0.03), Vector3(0, 0.36, -0.17 * stock), GOLD)
+	_box(m.body, Vector3(0.085, 0.07, 0.035), Vector3(0, 0.54, -0.17 * stock), GOLD.lightened(0.1))
+	for side in [-1.0, 1.0]:
+		var lapel := _box(m.body, Vector3(0.08, 0.38, 0.045), Vector3(side * 0.11, 0.42, -0.155 * stock), Color(0.16, 0.16, 0.19))
+		lapel.rotation.z = side * 0.2
+	# Signature wild, voluminous, tousled hair mass swept high and outward.
+	_box(m.body, Vector3(0.32, 0.14, 0.3), Vector3(0, head_y + 0.11, 0.02), hair)
+	_box(m.body, Vector3(0.26, 0.12, 0.22), Vector3(-0.08, head_y + 0.17, -0.02), hair.lightened(0.08)).rotation = Vector3(0.18, 0.15, 0.28)
+	_box(m.body, Vector3(0.24, 0.11, 0.2), Vector3(0.1, head_y + 0.16, -0.01), hair).rotation = Vector3(0.12, -0.2, -0.32)
+	_box(m.body, Vector3(0.18, 0.1, 0.18), Vector3(0.02, head_y + 0.21, 0.04), hair.lightened(0.1)).rotation = Vector3(-0.2, 0.0, 0.14)
+	_box(m.body, Vector3(0.34, 0.22, 0.14), Vector3(0, head_y + 0.02, 0.11), hair) # back volume
+	_box(m.body, Vector3(0.18, 0.09, 0.12), Vector3(-0.06, head_y + 0.12, -0.11), hair.lightened(0.06)).rotation = Vector3(0.3, 0.2, 0.25) # fringe
+	_box(m.body, Vector3(0.14, 0.08, 0.11), Vector3(0.09, head_y + 0.11, -0.11), hair).rotation = Vector3(0.28, -0.22, -0.3)
+	# Prominent dark sideburns and expressive eyebrows.
+	for side in [-1.0, 1.0]:
+		_box(m.body, Vector3(0.065, 0.17, 0.13), Vector3(side * 0.135, head_y - 0.03, -0.01), hair)
+		_box(m.body, Vector3(0.07, 0.025, 0.025), Vector3(side * 0.055, head_y + 0.045, -0.132), hair).rotation.z = side * -0.18
+	# Subtle golden hero aura ring on the ground.
+	var aura_mesh := TorusMesh.new()
+	aura_mesh.inner_radius = 0.7
+	aura_mesh.outer_radius = 0.8
+	var aura_mat := StandardMaterial3D.new()
+	aura_mat.albedo_color = Color(1.0, 0.8, 0.15, 0.55)
+	aura_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	aura_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var aura := MeshInstance3D.new()
+	aura.mesh = aura_mesh
+	aura.material_override = aura_mat
+	aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	aura.position.y = 0.03
+	m.add_child(aura)
+	m.stride = 1.05
+	_chainsaw(m)
+
+
+## A roaring safety-orange chainsaw held forward with an animated spinning chain.
+static func _chainsaw(m: UnitModel) -> void:
+	m.melee = true
+	m.chainsaw = true
+	var saw := Node3D.new()
+	saw.position = Vector3(0.14, 0.36, -0.32)
+	m.body.add_child(saw)
+	m.weapon = saw
+	var orange := Color(0.95, 0.42, 0.05)
+	var steel := Color(0.68, 0.7, 0.72)
+	var dark := Color(0.12, 0.12, 0.13)
+	# Engine housing, cooling vent, starter disc, rear handle, top wrap bar.
+	_box(saw, Vector3(0.2, 0.22, 0.34), Vector3(0, 0, 0.1), orange)
+	_box(saw, Vector3(0.21, 0.12, 0.12), Vector3(0, -0.02, 0.02), dark)
+	_cylinder(saw, 0.07, 0.03, Vector3(0.105, 0.0, 0.12), GOLD).rotation.z = PI * 0.5
+	_box(saw, Vector3(0.06, 0.14, 0.14), Vector3(0, 0.01, 0.32), dark)
+	_box(saw, Vector3(0.28, 0.035, 0.04), Vector3(0, 0.18, 0.04), dark)
+	for side in [-1.0, 1.0]:
+		_box(saw, Vector3(0.035, 0.14, 0.04), Vector3(side * 0.13, 0.11, 0.04), dark)
+	# Long metallic guide bar and rounded tip nose.
+	_box(saw, Vector3(0.035, 0.13, 0.92), Vector3(0, 0.0, -0.52), steel)
+	_box(saw, Vector3(0.04, 0.035, 0.76), Vector3(0, 0.0, -0.5), orange)
+	var nose := _cylinder(saw, 0.065, 0.036, Vector3(0, 0.0, -0.98), steel)
+	nose.rotation.z = PI * 0.5
+	# Spinning chain teeth (animated by UnitModel).
+	for i in 12:
+		var tooth := _box(saw, Vector3(0.048, 0.034, 0.052), Vector3(0, 0.075, -0.08 - i * 0.075), Color(0.16, 0.16, 0.18))
+		m.chain_teeth.append(tooth)
+	# Orange-gold cutting spark flare at the nose of the bar.
+	var flash_mesh := SphereMesh.new()
+	flash_mesh.radius = 0.2
+	flash_mesh.height = 0.4
+	var flash_mat := StandardMaterial3D.new()
+	flash_mat.albedo_color = Color(1.0, 0.72, 0.2)
+	flash_mat.emission_enabled = true
+	flash_mat.emission = Color(1.0, 0.58, 0.12)
+	flash_mat.emission_energy_multiplier = 4.5
+	flash_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var flash := MeshInstance3D.new()
+	flash.mesh = flash_mesh
+	flash.material_override = flash_mat
+	flash.position = Vector3(0, 0, -0.92)
+	flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	saw.add_child(flash)
+	m.flash = flash
 
 
 static func _generic(m: UnitModel, def: UnitDef) -> void:

@@ -9,22 +9,27 @@ const THICKNESS := 0.16
 
 var _fill: MeshInstance3D
 var _width: float = WIDTH
+var _always_visible: bool = false
 
 
 ## `height` is how high above the target's origin the bar floats; `width`
-## scales the bar for big targets such as buildings.
-func attach(target: Damageable, height: float, width: float = WIDTH) -> void:
+## scales the bar for big targets such as buildings. Heroes get a gold frame
+## and stay visible at full health so they read clearly in a crowd.
+func attach(target: Damageable, height: float, width: float = WIDTH, hero: bool = false) -> void:
 	position.y = height
-	_add_quad(Color(0.08, 0.08, 0.08), width + 0.1, THICKNESS + 0.06, 0.0)
+	_always_visible = hero
+	var frame_color := Color(0.95, 0.78, 0.16) if hero else Color(0.08, 0.08, 0.08)
+	var pad := 0.18 if hero else 0.1
+	_add_quad(frame_color, width + pad, THICKNESS + (0.12 if hero else 0.06), 0.0)
 	_fill = _add_quad(Color(0.25, 0.9, 0.25), width, THICKNESS, 0.001)
 	_width = width
-	visible = false
+	visible = _always_visible
 	target.health_changed.connect(_on_health_changed)
 
 
 func _on_health_changed(current: int, maximum: int) -> void:
 	var fraction := clampf(float(current) / float(maximum), 0.0, 1.0)
-	visible = fraction < 1.0
+	visible = _always_visible or fraction < 1.0
 	_fill.scale.x = maxf(fraction, 0.001)
 	_fill.position.x = -(1.0 - fraction) * _width * 0.5
 	var mat := _fill.material_override as StandardMaterial3D

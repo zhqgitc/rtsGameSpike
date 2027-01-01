@@ -248,6 +248,14 @@ func _tooltip(entry: Entry, reason: String) -> String:
 		lines.append(title)
 		if is_instance_valid(entry.building):
 			lines.append("%s, %d s" % [_cost_text(_costs(entry), true), roundi(entry.building.entry_time(unit_def, plan))])
+		if unit_def.is_hero:
+			lines.append("Hero (Unique — max %d)" % maxi(1, unit_def.max_per_faction))
+		if unit_def.cleave_radius > 0.0:
+			lines.append("Cleaves nearby enemies")
+		if unit_def.building_damage_multiplier > 1.0:
+			lines.append("%sx damage vs. buildings" % str(unit_def.building_damage_multiplier))
+		if unit_def.courage_aura_radius > 0.0:
+			lines.append("Courage aura: nearby allies won't panic")
 		if unit_def.pop_cost > 0:
 			lines.append("Uses %d Manpower each" % unit_def.pop_cost)
 		if unit_def.requires != null:

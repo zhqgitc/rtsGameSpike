@@ -63,14 +63,21 @@ func _draw_unit(def: UnitDef) -> void:
 		draw_rect(Rect2(c + Vector2(-u * 0.11, -u * 0.34), Vector2(u * 0.22, u * 0.2)), body_color.lightened(0.1), true)
 		draw_rect(Rect2(c + Vector2(-u * 0.22, -u * 0.12), Vector2(u * 0.44, u * 0.46)), body_color, true)
 		draw_rect(Rect2(c + Vector2(-u * 0.22, u * 0.22), Vector2(u * 0.44, u * 0.12)), dark, true)
+	if def.is_hero:
+		draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), Color(1.0, 0.82, 0.18), false, 2.0)
+		_draw_star(Vector2(size.x - u * 0.17, u * 0.17), u * 0.11, Color(1.0, 0.86, 0.2))
 	_draw_unit_role_marker(def, u)
 
 
-## Corner marker: ranged weapon, melee weapon or worker gear.
+## Corner marker: ranged weapon, melee weapon, chainsaw, or worker gear.
 func _draw_unit_role_marker(def: UnitDef, u: float) -> void:
 	var m := Vector2(size.x - u * 0.2, size.y - u * 0.2)
 	var light := Color(1, 1, 1, 0.9)
-	if def.can_build() or def.can_harvest():
+	if def.weapon_kind == &"chainsaw":
+		draw_rect(Rect2(m + Vector2(-u * 0.18, -u * 0.06), Vector2(u * 0.12, u * 0.11)), Color(0.95, 0.42, 0.05), true)
+		draw_rect(Rect2(m + Vector2(-u * 0.06, -u * 0.03), Vector2(u * 0.2, u * 0.06)), Color(0.82, 0.84, 0.86), true)
+		draw_line(m + Vector2(-u * 0.06, -u * 0.045), m + Vector2(u * 0.14, -u * 0.045), Color(0.15, 0.15, 0.16), 1.5)
+	elif def.can_build() or def.can_harvest():
 		draw_arc(m, u * 0.09, 0.0, TAU, 12, light, 2.0)
 		for i in 4:
 			var dir := Vector2.RIGHT.rotated(i * PI * 0.5)

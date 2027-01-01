@@ -12,6 +12,8 @@ const DEPOSIT_AMOUNT := 600
 const STARTING_MATERIALS := 200
 const LIBERTARIAN_STARTING_CAPITAL := 50
 
+var _match_started: bool = false
+
 @onready var _terrain: Terrain = $Terrain
 @onready var _units: Node3D = $Units
 @onready var _buildings: Node3D = $Buildings
@@ -62,11 +64,28 @@ func _spawn_unit(def: UnitDef, pos: Vector3) -> void:
 	unit.position = pos
 	var bar := HealthBar.new()
 	unit.add_child(bar)
-	bar.attach(unit, unit.def.size.y + 0.6)
+	var bar_width := unit.def.size.x * 1.6 if unit.def.is_hero else HealthBar.WIDTH
+	bar.attach(unit, unit.def.size.y + 0.6, bar_width, unit.def.is_hero)
 	($FogPresenter as FogPresenter).apply_to_unit(unit)
 	unit.health_changed.connect(_on_unit_hurt.bind(unit))
 	unit.died.connect(_on_unit_died)
 	unit.panicked.connect(_on_unit_panicked.bind(unit))
+	unit.attacked.connect(_on_unit_attacked.bind(unit))
+	if _match_started and unit.def.is_hero:
+		var effects := Effects.find(get_tree())
+		if effects != null:
+			effects.hero_spawn(pos)
+			effects.battle_cry(unit, unit.def.battle_cry)
+
+
+func _on_unit_attacked(target: Damageable, unit: Unit) -> void:
+	if not is_instance_valid(unit) or unit.def.weapon_kind != &"chainsaw":
+		return
+	var effects := Effects.find(get_tree())
+	if effects != null:
+		var hit_pos := target.aim_point() if is_instance_valid(target) else unit.aim_point()
+		effects.chainsaw_cut(hit_pos)
+		effects.battle_cry(unit, unit.def.battle_cry)
 
 
 func _on_unit_hurt(_current: int, _maximum: int, unit: Unit) -> void:
@@ -105,6 +124,7 @@ func _scatter_props() -> void:
 
 ## Start the view on the chosen faction's HQ.
 func _on_faction_chosen(faction: StringName) -> void:
+	_match_started = true
 	for node in _buildings.get_children():
 		var building := node as Building
 		if building != null and building.def.is_hq and building.def.faction == faction:

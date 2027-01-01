@@ -113,8 +113,16 @@ func _draw_building(building: Building) -> void:
 
 
 func _draw_unit(unit: Unit) -> void:
+	var p := _to_map(unit.global_position)
+	if unit.def.is_hero:
+		var r := 5.0
+		var diamond := PackedVector2Array([p + Vector2(0, -r), p + Vector2(r, 0), p + Vector2(0, r), p + Vector2(-r, 0)])
+		draw_colored_polygon(diamond, Color(1.0, 0.86, 0.18))
+		diamond.append(diamond[0])
+		draw_polyline(diamond, Color.WHITE, 1.2)
+		return
 	var own := unit.def.faction == _player_faction
-	draw_circle(_to_map(unit.global_position), 2.6 if own else 2.0, _faction_color(unit.def.faction))
+	draw_circle(p, 2.6 if own else 2.0, _faction_color(unit.def.faction))
 
 
 func _draw_view_outline() -> void:
