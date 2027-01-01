@@ -267,15 +267,22 @@ func _tooltip(entry: Entry, reason: String) -> String:
 
 
 func _activate(entry: Entry) -> void:
+	var sound := SoundFX.find(get_tree())
 	if entry.kind == &"build":
 		# The placement ghost itself explains anything that is missing.
 		if not _placer.begin_placement(entry.building_def):
 			_say("Select a worker first")
+			if sound != null:
+				sound.play_ui(&"ui_error")
+		elif sound != null:
+			sound.play_ui(&"ui_click")
 		return
 	if not is_instance_valid(entry.building):
 		return
 	var error := entry.building.try_enqueue(entry.unit_def, entry.kind == &"plan")
 	_say(error if not error.is_empty() else "Queued")
+	if sound != null:
+		sound.play_ui(&"ui_click" if error.is_empty() else &"ui_error")
 
 
 func _say(text: String) -> void:

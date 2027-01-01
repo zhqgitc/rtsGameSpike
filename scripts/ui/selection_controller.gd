@@ -119,6 +119,20 @@ func _set_building(building: Building) -> void:
 	selected_building = building
 	if building != null:
 		building.selected = true
+		_play_ui(&"ui_click")
+
+
+func _play_ui(sound_id: StringName, volume_db: float = -4.0) -> void:
+	var sound := SoundFX.find(get_tree())
+	if sound != null:
+		sound.play_ui(sound_id, volume_db)
+
+
+func _selection_has_chainsaw() -> bool:
+	for unit in selected:
+		if is_instance_valid(unit) and unit.def.weapon_kind == &"chainsaw":
+			return true
+	return false
 
 
 func _select_in_rect(rect: Rect2, additive: bool) -> void:
@@ -145,6 +159,8 @@ func _apply_selection(picked: Array[Unit], additive: bool) -> void:
 		if not selected.has(unit):
 			selected.append(unit)
 			unit.selected = true
+	if not picked.is_empty():
+		_play_ui(&"ui_click")
 
 
 func _order_move(screen_pos: Vector2, ctrl_held: bool = false) -> void:
@@ -164,6 +180,7 @@ func _order_move(screen_pos: Vector2, ctrl_held: bool = false) -> void:
 		if clicked != null and _selection_has_enemy_of(clicked):
 			Orders.attack_group(selected, clicked)
 			_mark(clicked.global_position, Color(1.0, 0.3, 0.25))
+			_play_ui(&"chainsaw_rev" if _selection_has_chainsaw() else &"ui_attack_order", -2.0)
 			return
 	var cam := get_viewport().get_camera_3d()
 	var hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(
@@ -202,18 +219,22 @@ func command_point(ground_point: Vector3, attack_move: bool = false) -> void:
 	if attack_move:
 		Orders.move_group(selected, ground_point, true)
 		_mark(ground_point, Color(1.0, 0.6, 0.2))
+		_play_ui(&"chainsaw_rev" if _selection_has_chainsaw() else &"ui_attack_order", -2.0)
 		return
 	var deposit := _resource_node_at(ground_point)
 	if deposit != null:
 		Orders.harvest_group(selected, deposit)
 		_mark(deposit.global_position, Color(0.95, 0.75, 0.2))
+		_play_ui(&"ui_order")
 		return
 	var site := _unfinished_building_at(ground_point)
 	if site != null and Orders.build_group(selected, site) > 0:
 		_mark(site.global_position, Color(0.4, 0.7, 1.0))
+		_play_ui(&"ui_order")
 		return
 	Orders.move_group(selected, ground_point)
 	_mark(ground_point, Color(0.4, 1.0, 0.4))
+	_play_ui(&"ui_order")
 
 
 ## A fading ring where an order was given.

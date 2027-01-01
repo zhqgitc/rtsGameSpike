@@ -103,15 +103,24 @@ func _cancel() -> void:
 
 
 func _try_place() -> void:
+	var sound := SoundFX.find(get_tree())
 	_problem = _validate()
 	if not _problem.is_empty():
+		if sound != null:
+			sound.play_ui(&"ui_error")
 		return
 	if _first_builder() == null:
+		if sound != null:
+			sound.play_ui(&"ui_error")
 		return
 	var site := Construction.begin(_buildings, _def, _position, _economy, _terrain)
 	if site == null:
+		if sound != null:
+			sound.play_ui(&"ui_error")
 		return
 	Orders.build_group(_selection.selected, site)
+	if sound != null:
+		sound.play_ui(&"ui_order")
 	_cancel()
 
 

@@ -16,6 +16,9 @@ func _ready() -> void:
 func _on_match_ended(winner: StringName, _loser: StringName) -> void:
 	get_tree().paused = true
 	var won := winner == _session.player_faction
+	var sound := SoundFX.find(get_tree())
+	if sound != null:
+		sound.play_ui(&"victory" if won else &"defeat", -2.0)
 	var faction := _session.player_faction
 
 	var dim := ColorRect.new()

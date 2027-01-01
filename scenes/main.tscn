@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/world/terrain.gd" id="2"]
@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/world/atmosphere.gd" id="17"]
 [ext_resource type="Script" path="res://scripts/world/props.gd" id="18"]
 [ext_resource type="Script" path="res://scripts/world/effects.gd" id="19"]
+[ext_resource type="Script" path="res://scripts/world/sound_fx.gd" id="20"]
 
 
 [node name="Main" type="Node3D"]
@@ -39,6 +40,9 @@ script = ExtResource("18")
 
 [node name="Effects" type="Node3D" parent="."]
 script = ExtResource("19")
+
+[node name="SoundFX" type="Node" parent="."]
+script = ExtResource("20")
 
 [node name="Terrain" type="NavigationRegion3D" parent="."]
 script = ExtResource("2")

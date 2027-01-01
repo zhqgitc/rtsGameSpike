@@ -76,34 +76,55 @@ func _spawn_unit(def: UnitDef, pos: Vector3) -> void:
 		if effects != null:
 			effects.hero_spawn(pos)
 			effects.battle_cry(unit, unit.def.battle_cry)
+		var sound := SoundFX.find(get_tree())
+		if sound != null:
+			sound.play_world(&"chainsaw_rev", pos, 2.0, 0.04)
 
 
 func _on_unit_attacked(target: Damageable, unit: Unit) -> void:
-	if not is_instance_valid(unit) or unit.def.weapon_kind != &"chainsaw":
+	if not is_instance_valid(unit):
 		return
-	var effects := Effects.find(get_tree())
-	if effects != null:
-		var hit_pos := target.aim_point() if is_instance_valid(target) else unit.aim_point()
-		effects.chainsaw_cut(hit_pos)
-		effects.battle_cry(unit, unit.def.battle_cry)
+	var pos := target.aim_point() if is_instance_valid(target) else unit.aim_point()
+	var sound := SoundFX.find(get_tree())
+	if unit.def.weapon_kind == &"chainsaw":
+		var effects := Effects.find(get_tree())
+		if effects != null:
+			effects.chainsaw_cut(pos)
+			effects.battle_cry(unit, unit.def.battle_cry)
+		if sound != null:
+			sound.play_world(&"chainsaw_cut", pos, 1.5, 0.07)
+	elif sound != null:
+		if unit.def.projectile_speed > 0.0:
+			sound.play_world(&"rifle", unit.global_position, -3.5, 0.1)
+		else:
+			sound.play_world(&"melee", pos, -5.0, 0.12)
 
 
 func _on_unit_hurt(_current: int, _maximum: int, unit: Unit) -> void:
 	var effects := Effects.find(get_tree())
 	if effects != null and is_instance_valid(unit):
 		effects.hit_spark(unit.aim_point())
+	var sound := SoundFX.find(get_tree())
+	if sound != null and is_instance_valid(unit):
+		sound.play_world(&"hit", unit.aim_point(), -7.0, 0.12)
 
 
 func _on_unit_died(target: Damageable) -> void:
 	var effects := Effects.find(get_tree())
 	if effects != null:
 		effects.unit_death(target as Unit)
+	var sound := SoundFX.find(get_tree())
+	if sound != null and target != null:
+		sound.play_world(&"death", target.global_position, -2.5, 0.12)
 
 
 func _on_unit_panicked(unit: Unit) -> void:
 	var effects := Effects.find(get_tree())
 	if effects != null and is_instance_valid(unit):
 		effects.unit_panic(unit)
+	var sound := SoundFX.find(get_tree())
+	if sound != null and is_instance_valid(unit):
+		sound.play_world(&"panic", unit.global_position, -2.0, 0.08)
 
 
 ## Decorative debris goes everywhere except around bases, deposits and walls.
@@ -125,6 +146,9 @@ func _scatter_props() -> void:
 ## Start the view on the chosen faction's HQ.
 func _on_faction_chosen(faction: StringName) -> void:
 	_match_started = true
+	var sound := SoundFX.find(get_tree())
+	if sound != null:
+		sound.start_ambience()
 	for node in _buildings.get_children():
 		var building := node as Building
 		if building != null and building.def.is_hq and building.def.faction == faction:
@@ -138,7 +162,14 @@ func _on_building_added(node: Node) -> void:
 		return
 	building.unit_produced.connect(_spawn_unit)
 	building.configured.connect(_attach_building_bar)
+	building.completed.connect(_on_building_completed)
 	building.died.connect(_on_building_died)
+
+
+func _on_building_completed(building: Building) -> void:
+	var sound := SoundFX.find(get_tree())
+	if sound != null and building != null:
+		sound.play_world(&"build_complete", building.global_position, -2.0, 0.04)
 
 
 func _attach_building_bar(building: Building) -> void:
@@ -156,6 +187,9 @@ func _on_building_died(target: Damageable) -> void:
 	var effects := Effects.find(get_tree())
 	if effects != null and building != null:
 		effects.building_collapse(building.global_position, Vector2(building.def.size.x, building.def.size.z), building.def.size.y)
+	var sound := SoundFX.find(get_tree())
+	if sound != null and building != null:
+		sound.play_world(&"collapse", building.global_position, 2.0, 0.06)
 	_terrain.rebake() # leaves out the wreck, which is already queued for deletion
 
 
