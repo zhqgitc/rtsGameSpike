@@ -247,8 +247,12 @@ func _manage_production() -> void:
 
 
 func _train_army_at(building: Building) -> void:
+	if plan.hero != null and _army_count() >= 3 and building.def.trains.has(plan.hero) \
+			and building.prerequisite_met(plan.hero) and not building.at_unit_limit(plan.hero):
+		if building.try_enqueue(plan.hero, false).is_empty():
+			return
 	for unit_def in plan.army:
-		if not building.def.trains.has(unit_def) or not building.prerequisite_met(unit_def):
+		if not building.def.trains.has(unit_def) or not building.prerequisite_met(unit_def) or building.at_unit_limit(unit_def):
 			continue
 		if plan.use_plan_batches and building.def.plan_batch_size > 0 and building.block_reason(unit_def, true).is_empty():
 			building.try_enqueue(unit_def, true)

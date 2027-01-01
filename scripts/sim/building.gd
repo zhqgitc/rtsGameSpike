@@ -180,6 +180,25 @@ func prerequisite_met(unit_def: UnitDef) -> bool:
 	return unit_def.requires == null or _has_finished_building(unit_def.requires)
 
 
+## True if queueing `extra` more of `unit_def` would exceed its per-faction limit.
+func at_unit_limit(unit_def: UnitDef, extra: int = 1) -> bool:
+	if unit_def.max_per_faction <= 0:
+		return false
+	var count := 0
+	for node in get_tree().get_nodes_in_group(Unit.GROUP):
+		var unit := node as Unit
+		if unit != null and not unit.is_dead() and unit.def == unit_def and unit.def.faction == def.faction:
+			count += 1
+	for node in get_tree().get_nodes_in_group(GROUP):
+		var building := node as Building
+		if building == null or building.is_dead() or building.def.faction != def.faction:
+			continue
+		for entry in building.queue:
+			if entry.unit_def == unit_def:
+				count += entry.count
+	return count + extra > unit_def.max_per_faction
+
+
 ## Why a unit (or Plan batch) cannot be queued right now, or an empty string
 ## if it can. Used for the command card's greyed-out state and tooltips.
 func block_reason(unit_def: UnitDef, as_plan: bool) -> String:
@@ -191,12 +210,14 @@ func block_reason(unit_def: UnitDef, as_plan: bool) -> String:
 		return "No Plan batches at %s" % def.display_name
 	if queue.size() >= def.queue_slots:
 		return "Queue is full (%d slots)" % def.queue_slots
+	var count := def.plan_batch_size if as_plan else 1
+	if at_unit_limit(unit_def, count):
+		return "Already fielded (max %d)" % unit_def.max_per_faction
 	if unit_def.requires != null and not _has_finished_building(unit_def.requires):
 		return "%s requires a finished %s" % [unit_def.display_name, unit_def.requires.display_name]
 	var economy := get_tree().get_first_node_in_group(Economy.GROUP) as Economy
 	if economy == null:
 		return "No economy"
-	var count := def.plan_batch_size if as_plan else 1
 	if unit_def.pop_cost > 0 and economy.pop_used(def.faction) + unit_def.pop_cost * count > economy.pop_cap(def.faction):
 		return "Not enough Manpower: build more housing"
 	return economy.shortfall(def.faction, entry_costs(unit_def, as_plan))

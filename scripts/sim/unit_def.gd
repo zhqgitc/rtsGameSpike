@@ -28,6 +28,23 @@ enum Shape { BOX, CAPSULE }
 ## Chance per hit taken that the unit has had enough and runs from the fight,
 ## whatever its health (Libertarians won't die for a bigger cause). 0 = never.
 @export_range(0.0, 1.0) var panic_chance: float = 0.0
+## Radius around melee impact that also hits nearby enemy units. 0 = single target.
+@export var cleave_radius: float = 0.0
+## Share of attack_damage dealt to cleaved secondary targets.
+@export_range(0.0, 1.0) var cleave_damage_fraction: float = 0.7
+## Multiplier applied when attacking buildings (e.g. chainsaw dismantling structures).
+@export var building_damage_multiplier: float = 1.0
+## Hint for art, sound and icons: &"rifle", &"bayonet", &"chainsaw", or &"".
+@export var weapon_kind: StringName = &""
+
+@export_group("Hero")
+@export var is_hero: bool = false
+## Maximum living + queued units of this type per faction (0 = unlimited).
+@export var max_per_faction: int = 0
+## Friendly units within this distance won't panic or retreat. 0 = no aura.
+@export var courage_aura_radius: float = 0.0
+## Short visual-only battle cry floated in combat.
+@export var battle_cry: String = ""
 
 @export_group("Senses")
 ## How far this unit sees (reveals fog of war). Combat units should see at

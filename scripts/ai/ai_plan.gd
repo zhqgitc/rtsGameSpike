@@ -17,6 +17,8 @@ extends Resource
 ## Combat units to train, best first; each production building trains the
 ## first one it can afford and is allowed to make.
 @export var army: Array[UnitDef] = []
+## Optional faction hero to hire once the AI has a small army.
+@export var hero: UnitDef
 ## Prefer Plan batches (where the building offers them) over single units.
 @export var use_plan_batches: bool = false
 ## Units waiting in one building's queue before the AI stops adding more.

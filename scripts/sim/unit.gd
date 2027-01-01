@@ -6,6 +6,8 @@ extends Damageable
 
 ## The unit just attacked (a shot or a blow); animation and effects listen.
 signal fired
+## Emitted right before an attack deals damage, with the intended target.
+signal attacked(target: Damageable)
 ## The unit lost its nerve and is running from the fight (see UnitDef.panic_chance).
 signal panicked
 
@@ -186,15 +188,29 @@ func aim_point() -> Vector3:
 
 
 ## True once health has fallen below the retreat threshold (never for units
-## that don't retreat).
+## that don't retreat, or units inspired by a nearby hero's courage aura).
 func is_demoralized() -> bool:
+	if _has_courage_aura():
+		return false
 	return def.retreat_health_fraction > 0.0 and health < def.max_health * def.retreat_health_fraction
+
+
+## True if any living friendly unit with a courage aura is in range.
+func _has_courage_aura() -> bool:
+	for node in get_tree().get_nodes_in_group(GROUP):
+		var other := node as Unit
+		if other == null or other._dead or other.def.faction != def.faction:
+			continue
+		var r := other.def.courage_aura_radius
+		if r > 0.0 and global_position.distance_squared_to(other.global_position) <= r * r:
+			return true
+	return false
 
 
 ## Hit while idle or on an attack-move: hit back, or flee if too hurt to fight.
 ## Any hit may also make a unit with a panic_chance run, whatever it was doing.
 func _on_damaged(attacker: Damageable) -> void:
-	if def.panic_chance > 0.0 and state != State.RETREATING and attacker != null and not attacker.is_dead():
+	if def.panic_chance > 0.0 and state != State.RETREATING and attacker != null and not attacker.is_dead() and not _has_courage_aura():
 		if _rng.randf() < def.panic_chance:
 			_job = null
 			_begin_retreat(attacker)
@@ -307,13 +323,38 @@ func _tick_attack(delta: float) -> void:
 
 func _fire() -> void:
 	_cooldown = def.attack_cooldown
+	var target := _target
+	var target_pos := target.global_position
+	var damage := def.attack_damage
+	if target is Building and def.building_damage_multiplier != 1.0:
+		damage = maxi(1, roundi(damage * def.building_damage_multiplier))
 	fired.emit()
+	attacked.emit(target)
 	if def.projectile_speed > 0.0:
 		var shot := Projectile.new()
 		get_parent().add_child(shot)
-		shot.launch(global_position + Vector3.UP * 1.2, _target, def.attack_damage, def.projectile_speed, self)
+		shot.launch(global_position + Vector3.UP * 1.2, target, damage, def.projectile_speed, self)
 	else:
-		_target.take_damage(def.attack_damage, self)
+		target.take_damage(damage, self)
+		if def.cleave_radius > 0.0:
+			var cleave_damage := maxi(1, roundi(def.attack_damage * def.cleave_damage_fraction))
+			var impact_pos := target_pos
+			if target is Building:
+				var to_target := target_pos - global_position
+				var dist := to_target.length()
+				if dist > 0.01:
+					impact_pos = global_position + to_target.normalized() * minf(dist, def.attack_range)
+			var r_sq := def.cleave_radius * def.cleave_radius
+			var victims: Array[Unit] = []
+			for node in get_tree().get_nodes_in_group(GROUP):
+				var other := node as Unit
+				if other == null or other == self or other == target or other._dead or other.def.faction == def.faction:
+					continue
+				if impact_pos.distance_squared_to(other.global_position) <= r_sq:
+					victims.append(other)
+			for victim in victims:
+				if is_instance_valid(victim) and not victim.is_dead():
+					victim.take_damage(cleave_damage, self)
 
 
 func _begin_attack(enemy: Damageable, ordered: bool) -> void:

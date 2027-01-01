@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="UnitDef" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/sim/building_def.gd" id="2"]
+[ext_resource type="Resource" path="res://data/buildings/libertarian_workshop.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+sight_range = 18.0
+id = &"libertarian_el_javo"
+display_name = "El Javo"
+faction = &"libertarians"
+max_health = 420
+move_speed = 5.8
+formation_spacing = 2.8
+attack_range = 2.4
+attack_damage = 22
+attack_cooldown = 0.45
+projectile_speed = 0.0
+acquire_range = 14.0
+retreat_health_fraction = 0.0
+panic_chance = 0.0
+cleave_radius = 2.6
+cleave_damage_fraction = 0.7
+building_damage_multiplier = 3.0
+weapon_kind = &"chainsaw"
+is_hero = true
+max_per_faction = 1
+courage_aura_radius = 10.0
+battle_cry = "¡AFUERA!"
+train_costs = {
+&"materials": 150,
+&"capital": 80
+}
+train_time = 20.0
+requires = ExtResource("3")
+shape = 1
+size = Vector3(1.05, 2.0, 1.05)
+color = Color(1, 0.76, 0.12, 1)

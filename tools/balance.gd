@@ -17,6 +17,7 @@ const UNITS := {
 	&"freeholder": "res://data/units/libertarian_freeholder.tres",
 	&"volunteer": "res://data/units/libertarian_volunteer.tres",
 	&"prospector": "res://data/units/libertarian_prospector.tres",
+	&"el_javo": "res://data/units/libertarian_el_javo.tres",
 }
 const MAX_FIGHT_SECONDS := 100.0
 const ARENA_Z := 46.0
