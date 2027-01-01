@@ -11,6 +11,10 @@ const QUEUE_SLOT_SIZE := Vector2(46, 46)
 var _faction: StringName = &""
 var _materials: Label
 var _second: Label
+var _idle_button: Button
+var _mute_button: Button
+var _help_button: Button
+var _help_overlay: HelpOverlay
 var _day: Label
 var _selection_panel: PanelContainer
 var _title: Label
@@ -20,6 +24,8 @@ var _queue_row: HBoxContainer
 var _queue_slots: Array[Dictionary] = []
 var _card: CommandCard
 var _since_refresh: float = 0.0
+var _idle_cursor: int = 0
+var _was_pop_full: bool = false
 
 @onready var _session: Session = get_node("../Session")
 @onready var _selection: SelectionController = get_node("../SelectionController")
@@ -52,10 +58,77 @@ func _on_faction_chosen(faction: StringName) -> void:
 	add_child(_card)
 	_card.setup(_faction, _selection, _placer, _economy)
 	_build_minimap()
+	_help_overlay = HelpOverlay.new()
+	add_child(_help_overlay)
+	_help_overlay.setup(_faction)
 	visible = true
 	_refresh_resources()
 	_refresh_selection()
 	_card.refresh()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	match event.keycode:
+		KEY_F1:
+			_toggle_help()
+			get_viewport().set_input_as_handled()
+		KEY_ESCAPE:
+			if _help_overlay != null and _help_overlay.visible:
+				_help_overlay.toggle()
+				get_viewport().set_input_as_handled()
+		KEY_TAB:
+			_focus_next_idle_worker()
+			get_viewport().set_input_as_handled()
+		KEY_M:
+			_toggle_mute()
+			get_viewport().set_input_as_handled()
+
+
+func _toggle_help() -> void:
+	if _help_overlay != null:
+		_help_overlay.toggle()
+
+
+func _toggle_mute() -> void:
+	var sound := SoundFX.find(get_tree())
+	if sound == null:
+		return
+	sound.toggle_mute()
+	if not sound.muted:
+		sound.play_ui(&"ui_click")
+	_refresh_mute_label()
+
+
+func _refresh_mute_label() -> void:
+	if _mute_button == null:
+		return
+	var sound := SoundFX.find(get_tree())
+	_mute_button.text = "[M] Sound: OFF" if (sound != null and sound.muted) else "[M] Sound: ON"
+
+
+## Idle harvesters belonging to the player.
+func idle_workers() -> Array[Unit]:
+	var result: Array[Unit] = []
+	for node in get_tree().get_nodes_in_group(Unit.GROUP):
+		var unit := node as Unit
+		if unit != null and not unit.is_dead() and unit.def.faction == _faction and unit.def.can_harvest() and unit.is_free():
+			result.append(unit)
+	return result
+
+
+func _focus_next_idle_worker() -> void:
+	var workers := idle_workers()
+	if workers.is_empty():
+		return
+	_idle_cursor = _idle_cursor % workers.size()
+	var worker := workers[_idle_cursor]
+	_idle_cursor = (_idle_cursor + 1) % workers.size()
+	_selection.select_single(worker)
+	var camera := get_node_or_null("../RTSCamera") as RTSCamera
+	if camera != null:
+		camera.focus_on(worker.global_position)
 
 
 # --- Construction -----------------------------------------------------------
@@ -72,14 +145,31 @@ func _build_resource_bar() -> void:
 	for label in [_materials, _second]:
 		HudStyle.style_label(label, _faction, 20)
 		row.add_child(label)
-	# The kind of day, pushed to the right-hand end of the bar.
+	_idle_button = _make_bar_button("Idle Workers: 0", _focus_next_idle_worker)
+	_idle_button.visible = false
+	row.add_child(_idle_button)
+	# The kind of day and utility toggles, pushed to the right-hand end.
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
 	_day = Label.new()
 	HudStyle.style_label(_day, _faction, 16)
 	row.add_child(_day)
+	_mute_button = _make_bar_button("[M] Sound: ON", _toggle_mute)
+	row.add_child(_mute_button)
+	_refresh_mute_label()
+	_help_button = _make_bar_button("[F1] Help", _toggle_help)
+	row.add_child(_help_button)
 	add_child(bar)
+
+
+func _make_bar_button(text: String, on_press: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_size_override("font_size", 14)
+	button.pressed.connect(on_press)
+	return button
 
 
 func _build_selection_panel() -> void:
@@ -189,9 +279,20 @@ func _refresh_resources() -> void:
 	_day.text = "   ·   ".join([level, day].filter(func(part: String) -> bool: return not part.is_empty()))
 	_materials.text = "Materials  %d" % _economy.amount(_faction, &"materials")
 	if _faction == &"collectivists":
-		_second.text = "Manpower  %d / %d" % [_economy.pop_used(_faction), _economy.pop_cap(_faction)]
+		var used := _economy.pop_used(_faction)
+		var cap := _economy.pop_cap(_faction)
+		var full := cap > 0 and used >= cap
+		_second.text = ("Manpower  %d / %d  (FULL - build Dormitory!)" % [used, cap]) if full else ("Manpower  %d / %d" % [used, cap])
+		_second.add_theme_color_override("font_color", Color(1.0, 0.35, 0.25) if full else HudStyle.palette(_faction)["text"])
+		if full and not _was_pop_full and _card != null:
+			_card.notify("Manpower cap reached! Build a Dormitory Block.")
+		_was_pop_full = full
 	else:
 		_second.text = "Capital  %d" % _economy.amount(_faction, &"capital")
+	if _idle_button != null:
+		var count := idle_workers().size()
+		_idle_button.visible = count > 0
+		_idle_button.text = "Idle Workers: %d (Tab)" % count
 
 
 func _refresh_selection() -> void:

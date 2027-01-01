@@ -285,6 +285,10 @@ func _activate(entry: Entry) -> void:
 		sound.play_ui(&"ui_click" if error.is_empty() else &"ui_error")
 
 
+func notify(text: String) -> void:
+	_say(text)
+
+
 func _say(text: String) -> void:
 	last_message = text
 	_message_left = MESSAGE_SECONDS

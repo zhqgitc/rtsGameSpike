@@ -41,7 +41,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if _dragging:
 					_select_in_rect(_drag_rect(event.position), event.shift_pressed)
 				else:
-					_select_at_point(event.position, event.shift_pressed)
+					_select_at_point(event.position, event.shift_pressed, event.ctrl_pressed)
 	elif event is InputEventMouseMotion and _pressing:
 		if not _dragging and event.position.distance_to(_press_pos) > DRAG_THRESHOLD:
 			_dragging = true
@@ -80,11 +80,14 @@ func _unit_at_point(point: Vector2, include_enemies: bool = false) -> Unit:
 	return best
 
 
-func _select_at_point(point: Vector2, additive: bool) -> void:
+func _select_at_point(point: Vector2, additive: bool, same_type: bool = false) -> void:
 	var best := _unit_at_point(point)
 	var picked: Array[Unit] = []
 	if best:
-		picked.append(best)
+		if same_type:
+			picked = units_of_type(best.def)
+		else:
+			picked.append(best)
 	elif not additive:
 		var building := _building_at_point(point)
 		if building != null:
@@ -92,6 +95,24 @@ func _select_at_point(point: Vector2, additive: bool) -> void:
 			_set_building(building)
 			return
 	_apply_selection(picked, additive)
+
+
+## All living units of your faction matching `unit_def` (used by Ctrl+click).
+func units_of_type(unit_def: UnitDef) -> Array[Unit]:
+	var result: Array[Unit] = []
+	for node in get_tree().get_nodes_in_group(Unit.GROUP):
+		var unit := node as Unit
+		if unit != null and not unit.is_dead() and _is_mine(unit.def.faction) and unit.def == unit_def:
+			result.append(unit)
+	return result
+
+
+## Select a single unit directly (used by the idle worker button / Tab).
+func select_single(unit: Unit) -> void:
+	if unit == null or not is_instance_valid(unit) or unit.is_dead():
+		return
+	var picked: Array[Unit] = [unit]
+	_apply_selection(picked, false)
 
 
 ## The building under a screen point, found by casting the camera ray into

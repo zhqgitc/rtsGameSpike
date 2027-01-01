@@ -66,3 +66,9 @@ Numbers are placeholders in `data/`: Collectivist HQ provides 24 Manpower so the
 - **Libertarians, education:** the Militia Hall trains cheap, quick but weaker **Volunteers**. The better **Freeholders** require a finished **Apprentice Workshop** (private, hands-on learning).
 - **Universities are reserved for the Collectivists** in this scenario (state institutions), so Libertarian education buildings must never be called universities.
 - Units appear in front of the building; rally points may come later.
+
+### First hero: El Javo (Libertarians)
+- **El Javo** (inspired by Javier Milei, dark jacket, gold tie, wild tousled hair, sideburns, roaring chainsaw).
+- Unique per faction (`max_per_faction = 1`), trained at the **Militia Hall** once an **Apprentice Workshop** is finished (re-hirable if defeated).
+- **Chainsaw:** fast melee cleave cutting through crowds of Conscripts, with 3× damage against Collectivist buildings and a floating `¡AFUERA!` battle cry.
+- **Courage aura:** never panics or retreats, and nearby Libertarians within his aura hold firm instead of fleeing.

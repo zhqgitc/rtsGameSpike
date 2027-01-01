@@ -58,7 +58,7 @@ Total: about 17-22 sessions. Biggest risks: group movement feel (2), fog in 3D (
 - [x] Milestone 2 (branch feature/m2-selection-orders-pathing): click/box selection, right-click move orders, navmesh pathing with avoidance, formation spacing per unit type
 
 ## Backlog
-- Ctrl+left-click selects all units of the same type (owner request, after M2)
+- [x] Ctrl+left-click selects all units of the same type (owner request, after M2)
 - [x] Milestone 3 (branch feature/m3-combat): right-click attack + auto-acquire, melee-ish Conscripts vs ranged Freeholders with projectiles, health bars, Collectivists never retreat, Freeholders retreat below 30% health
 
 - Balance pass later: owner feels Libertarians are a bit too strong; they should need specific strategies against Collectivists, who attack in higher numbers (revisit once full mechanics, graphics and story are in)
@@ -89,3 +89,10 @@ Total: about 17-22 sessions. Biggest risks: group movement feel (2), fog in 3D (
 - [x] Sim determinism (branch feature/sim-determinism): identical runs now repeat tick for tick at 1x and 20x (single-threaded avoidance, sync navigation map updates, navmesh rebakes applied at a fixed tick). Harness fixes: `set=` overrides were silently lost (resource left the cache), HQs in the arena got destroyed and paused the game, idle sides now press on, `trace` option for diffing runs. Real numbers (5 trials): 20 Conscripts vs 6 Freeholders (equal cost) 1/5 Conscript wins at range 10, 0/5 at 12, 0/5 at 8; 24 vs 6 3/5; 20 Conscripts vs 10 Volunteers 0/5. Libertarians are clearly stronger at equal cost; range alone does not fix it. Open: owner decides the balance direction; AI-vs-AI full-game runs; trials in one process still depend on earlier trials (deterministic, but not independent).
 - [x] Conscripts and panic (branch feature/conscripts-and-panic, owner decisions): Conscripts cheaper, quicker and weaker (Materials 30 -> 20, training 6 s -> 4 s, health 60 -> 50, damage 6 -> 5). At equal cost (10 trials): 30 Conscripts vs 6 Freeholders 6/10 Conscript wins, vs 10 Volunteers 9/10; with 20% less spent 0/10. Libertarian units may panic: 1% per hit taken to run from the fight ("Not my fight!"). Idle Libertarian player still falls to the Normal AI at ~4.3 min, as before. Open: owner playtest for feel.
 - [x] G5a (branch feature/balance-pass): Libertarian buildings dressed up: shuttered glowing windows, lanterns, bunting, barrels, handcart, hoist, lean-to sheds, a Militia Hall watchtower with ladder, rifle rack, workshop gears and hanging signs. Tools: `tools/showcase.gd` (renders every model to PNG) and `tools/screenshot.gd` (in-game screenshots: bases, firefight; both need a window). Next: units (silhouettes), then a pass on the in-game camera shots for the final screenshots.
+
+## Current pass (`feature/el-javo-sound-onboarding`)
+- [x] Hero framework + first Libertarian hero **El Javo** (unique, chainsaw melee cleave, 3x building damage, courage aura, `¡AFUERA!` cry, Javier Milei procedural model, gold frame/icon/minimap markers, AI recruitment).
+- [x] Onboarding: F1 help overlay with controls & quick guide, Idle Workers button + `Tab` cycling, Manpower cap warning banner & flash, `Ctrl+left-click` select all of same type.
+- [x] Sound: procedural GDScript `SoundFX` system (chainsaw cut/rev, rifle, melee, hit, death, panic, building complete, collapse, UI cues, victory/defeat, ambient wind) with `[M]` mute toggle.
+- [x] Graphics: G5b unit silhouette polish (collars, belts, pouches, shoulder tabs, reflective vest bands, duster capelets, bedrolls, gold pans). Open: final in-game screenshots.
+- [ ] Owner playtest of Conscript numbers, Libertarian panic (1% per hit), El Javo, and procedural sound feel.

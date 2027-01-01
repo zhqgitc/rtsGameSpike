@@ -11,6 +11,7 @@
 - **Left click**: select a unit or building of your faction
 - **Left drag**: box-select units
 - **Shift + click / drag**: add to the selection
+- **Ctrl + left click**: select all units of the same type
 
 ## Orders (units selected)
 - **Right click ground**: move
@@ -22,7 +23,12 @@
 
 ## Command card (bottom right) and number keys
 - With a worker selected: buttons or **1, 2, 3** pick a building, then **left click** places it, **right click or Esc** cancels
-- With a production building selected: buttons or **1, 2** queue a unit, **Shift + number** queues a Plan batch (Collectivists)
+- With a production building selected: buttons or **1, 2, 3** queue a unit (Libertarian Militia Hall `3` hires **El Javo** once an Apprentice Workshop is built), **Shift + number** queues a Plan batch (Collectivists)
+
+## Helpers & audio
+- **Tab** (or top-bar **Idle Workers** button): select and jump to the next idle worker
+- **M** (or top-bar **Sound** button): mute / unmute procedural audio
+- **F1** (or top-bar **Help** button): toggle the in-game controls guide
 
 ## Winning
 Destroy the enemy headquarters. Lose yours and you lose.
